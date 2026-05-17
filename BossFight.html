@@ -1,0 +1,1901 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0500" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="format-detection" content="telephone=no" />
+<title>Clash of PE — La Batalla del Rey Duende</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   RESET + VARIABLES
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+:root {
+  --bg-main: #0a0500;
+  --bg-panel: rgba(20,10,0,0.88);
+  --border-gold: #ffd700;
+  --gold: #ffd24a;
+  --boss-red: #c8001a;
+  --text-light: #fff8d6;
+  --glow-gold: rgba(255,215,0,0.4);
+  --wood-1: #5e3a17;
+  --wood-2: #3a2410;
+  --c-barbaros: #c0392b;
+  --c-arqueros: #7d3c98;
+  --c-gigantes: #1a5276;
+  --c-sanadoras: #1e8449;
+  --c-dragones: #784212;
+}
+html, body { height: 100%; }
+body {
+  font-family: 'Fredoka One', system-ui, sans-serif;
+  background: var(--bg-main);
+  color: var(--text-light);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  min-height: 100dvh;
+}
+button { font-family: inherit; cursor: pointer; border: none; color: inherit; }
+input { font-family: inherit; }
+
+/* ============================================================
+   PANTALLAS (sólo una activa)
+   ============================================================ */
+.screen { display: none; min-height: 100dvh; }
+.screen.active { display: flex; }
+.gv { display: none; }
+.gv.active { display: flex; }
+
+/* Fondo épico compartido */
+.epic-bg {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(120,20,60,0.35), transparent 60%),
+    radial-gradient(circle at 50% 100%, rgba(60,0,80,0.4), transparent 70%),
+    linear-gradient(180deg, #1a0a18 0%, #0a0500 55%, #050200 100%);
+}
+.epic-bg::after {
+  content: ""; position: absolute; inset: 0;
+  background-image:
+    radial-gradient(2px 2px at 20% 30%, rgba(255,210,80,0.5), transparent),
+    radial-gradient(2px 2px at 70% 60%, rgba(255,120,120,0.4), transparent),
+    radial-gradient(1.5px 1.5px at 40% 80%, rgba(255,255,255,0.3), transparent),
+    radial-gradient(1.5px 1.5px at 85% 25%, rgba(255,210,80,0.4), transparent);
+  animation: emberDrift 12s linear infinite;
+}
+@keyframes emberDrift { from { transform: translateY(0); } to { transform: translateY(-30px); } }
+
+/* ============================================================
+   TIPOGRAFÍA / TÍTULOS
+   ============================================================ */
+.epic-title {
+  font-family: 'Bangers', cursive;
+  letter-spacing: 2px;
+  color: var(--gold);
+  -webkit-text-stroke: 1.5px #2a0000;
+  text-shadow: 0 3px 0 #2a0000, 0 0 18px rgba(255,90,90,0.55);
+  line-height: 1.05;
+}
+
+/* ============================================================
+   PANELES MADERA
+   ============================================================ */
+.panel {
+  position: relative;
+  background:
+    linear-gradient(160deg, rgba(94,58,23,0.95), rgba(40,24,12,0.97));
+  border: 3px solid var(--border-gold);
+  border-radius: 14px;
+  box-shadow: 0 6px 0 rgba(0,0,0,0.5), inset 0 0 26px rgba(0,0,0,0.55), 0 0 22px var(--glow-gold);
+  padding: 14px;
+}
+.rivet { position: absolute; width: 9px; height: 9px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3a0, #8a5a10);
+  box-shadow: 0 0 4px rgba(0,0,0,0.6); }
+.rivet.tl { top: 6px; left: 6px; } .rivet.tr { top: 6px; right: 6px; }
+.rivet.bl { bottom: 6px; left: 6px; } .rivet.br { bottom: 6px; right: 6px; }
+.panel-title {
+  font-family: 'Bangers', cursive; font-size: 22px; text-align: center;
+  color: var(--gold); letter-spacing: 1.5px;
+  text-shadow: 0 2px 0 #2a0000, 0 0 12px rgba(255,120,60,0.6); margin-bottom: 10px;
+}
+
+/* ============================================================
+   BOTONES
+   ============================================================ */
+.btn {
+  font-family: 'Bangers', cursive; letter-spacing: 1px; font-size: 18px;
+  padding: 12px 18px; border-radius: 12px; color: #fff;
+  border-bottom: 4px solid rgba(0,0,0,0.45);
+  text-shadow: 0 2px 0 rgba(0,0,0,0.5);
+  transition: transform .08s, filter .15s, box-shadow .15s;
+}
+.btn:active { transform: translateY(2px); border-bottom-width: 2px; }
+.btn:disabled { filter: grayscale(0.7) brightness(0.6); cursor: not-allowed; }
+.btn-gold   { background: linear-gradient(180deg,#ffd24a,#b8860b); color:#3a2400; }
+.btn-green  { background: linear-gradient(180deg,#7ed135,#3d7a14); }
+.btn-red    { background: linear-gradient(180deg,#e85555,#9a1a1a); }
+.btn-blue   { background: linear-gradient(180deg,#4aa3d6,#1a5276); }
+.btn-purple { background: linear-gradient(180deg,#b06bff,#5d1f78); }
+.btn-dark   { background: linear-gradient(180deg,#4a3a2a,#241509); border-bottom-color: rgba(0,0,0,0.7); }
+.btn-lg { font-size: 24px; padding: 16px 26px; }
+
+/* ============================================================
+   PANTALLA 0 — SELECCIÓN DE MODO
+   ============================================================ */
+#screen-mode { flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 24px; position: relative; z-index: 1; gap: 8px; }
+#screen-mode .logo-big { font-size: clamp(38px, 9vw, 78px); }
+#screen-mode .logo-sub { font-family:'Bangers',cursive; font-size: clamp(20px,4.5vw,34px);
+  color:#ff8a6a; letter-spacing:2px; text-shadow:0 2px 0 #2a0000,0 0 14px rgba(255,80,80,0.6); margin-bottom: 4px; }
+.mode-boss { width: clamp(150px, 30vw, 240px); margin: 6px auto 10px; filter: drop-shadow(0 10px 18px rgba(0,0,0,0.7)); }
+.mode-q { font-family:'Bangers',cursive; font-size: 26px; color: var(--gold); margin: 6px 0 14px; }
+.mode-btns { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+.mode-btn {
+  width: 230px; max-width: 80vw; padding: 22px 16px; border-radius: 18px;
+  font-family:'Bangers',cursive; font-size: 24px; letter-spacing: 1px;
+  border: 3px solid var(--border-gold); color: var(--text-light);
+  background: linear-gradient(160deg, rgba(94,58,23,0.95), rgba(30,16,8,0.97));
+  box-shadow: 0 6px 0 rgba(0,0,0,0.5), inset 0 0 20px rgba(0,0,0,0.5);
+  transition: transform .12s, box-shadow .2s;
+}
+.mode-btn .mb-icon { font-size: 46px; display: block; margin-bottom: 6px; }
+.mode-btn:active { transform: translateY(3px); }
+.mode-btn.maestro:hover { box-shadow: 0 6px 0 rgba(0,0,0,0.5), 0 0 26px var(--glow-gold); }
+.mode-btn.guerrero.suggested { animation: suggestPulse 1.6s ease-in-out infinite; border-color: #ff8a6a; }
+@keyframes suggestPulse { 0%,100%{ box-shadow:0 6px 0 rgba(0,0,0,0.5), 0 0 8px rgba(255,120,90,0.4);}
+  50%{ box-shadow:0 6px 0 rgba(0,0,0,0.5), 0 0 28px rgba(255,120,90,0.9);} }
+.mode-hint { margin-top: 12px; font-size: 13px; color: #ffce8a; max-width: 460px; }
+.bc-warn { margin-top: 14px; font-size: 12.5px; color: #ffb0b0; background: rgba(120,0,0,0.35);
+  border: 1px solid rgba(255,80,80,0.5); border-radius: 10px; padding: 8px 12px; max-width: 480px; }
+
+/* ============================================================
+   SVG REY DUENDE + ANIMACIONES
+   ============================================================ */
+.boss-stage { position: relative; display: inline-block; }
+.boss-floater { animation: bossFloat 3s ease-in-out infinite; display: inline-block; }
+.boss-shaker { display: inline-block; }
+.boss-shaker.shake { animation: bossShake 0.42s ease-in-out; }
+.boss-stage.rage .boss-floater { animation: bossFloat 3s ease-in-out infinite, bossRage 0.85s ease-in-out infinite; }
+.boss-stage.dying { animation: bossDie 1.3s cubic-bezier(.5,0,.7,1) forwards; }
+@keyframes bossFloat { 0%,100%{ transform: translateY(0) rotate(-1deg);} 50%{ transform: translateY(-12px) rotate(1deg);} }
+@keyframes bossShake {
+  0%,100%{ transform: translate(0,0) rotate(0);} 20%{ transform: translate(-9px,-4px) rotate(-4deg);}
+  40%{ transform: translate(10px,3px) rotate(3deg);} 60%{ transform: translate(-7px,5px) rotate(-2deg);}
+  80%{ transform: translate(6px,-3px) rotate(2deg);}
+}
+@keyframes bossRage { 0%,100%{ transform: scale(1);} 50%{ transform: scale(1.06);} }
+@keyframes bossDie { 0%{ transform: scale(1) rotate(0); opacity:1;}
+  40%{ transform: scale(1.08) rotate(6deg);} 100%{ transform: scale(0) rotate(180deg); opacity:0;} }
+.boss-svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 12px 18px rgba(0,0,0,0.75)); }
+.boss-aura { fill: #6a0a0a; opacity: 0.55; animation: auraPulse 2.6s ease-in-out infinite; }
+@keyframes auraPulse { 0%,100%{ opacity:0.35; } 50%{ opacity:0.65; } }
+.boss-eye { fill: #ffdd00; }
+.boss-orb { animation: orbPulse 2s ease-in-out infinite; }
+@keyframes orbPulse { 0%,100%{ opacity:0.85;} 50%{ opacity:1; filter: drop-shadow(0 0 6px #d050ff);} }
+/* Color de ojos / aura por fase */
+.phase-1 .boss-eye { fill:#ffdd00; filter: drop-shadow(0 0 5px #ffdd00); }
+.phase-2 .boss-eye { fill:#ff8800; filter: drop-shadow(0 0 8px #ff8800); }
+.phase-3 .boss-eye { fill:#ff2222; filter: drop-shadow(0 0 11px #ff4040); }
+.phase-1 .boss-aura { fill:#6a0a4a; }
+.phase-2 .boss-aura { fill:#7a2a0a; }
+.phase-3 .boss-aura { fill:#9a0a0a; }
+
+/* ============================================================
+   BARRAS DE HP
+   ============================================================ */
+.hp-wrap { width: 100%; }
+.hp-label { display: flex; justify-content: space-between; font-family:'Bangers',cursive;
+  letter-spacing: 1px; font-size: 15px; margin-bottom: 3px; }
+.hp-outer { width: 100%; background: rgba(0,0,0,0.6); border: 2px solid #1a0a00;
+  border-radius: 99px; overflow: hidden; box-shadow: inset 0 2px 6px rgba(0,0,0,0.7); }
+.hp-inner { height: 100%; border-radius: 99px; transition: width .5s cubic-bezier(.3,1,.4,1);
+  background: linear-gradient(90deg,#ff5050,#c8001a); }
+.boss-hp .hp-outer { height: 30px; }
+.boss-hp.phase-1 .hp-inner { background: linear-gradient(90deg,#ff5050,#c8001a); }
+.boss-hp.phase-2 .hp-inner { background: linear-gradient(90deg,#ff3a00,#8a0000); }
+.boss-hp.phase-3 .hp-inner { background: linear-gradient(90deg,#8b0080,#3a0040);
+  box-shadow: 0 0 14px rgba(200,40,255,0.6); }
+.group-hp .hp-inner { background: linear-gradient(90deg,#ff5b8f,#8a1a3a); }
+.mini-hp .hp-outer { height: 16px; } .mini-hp .hp-label { font-size: 12.5px; }
+
+/* ============================================================
+   MODO MAESTRO — LAYOUT
+   ============================================================ */
+#screen-maestro { flex-direction: column; position: relative; z-index: 1;
+  min-height: 100dvh; padding: 10px; gap: 10px; }
+.m-header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  background: rgba(0,0,0,0.4); border: 2px solid var(--border-gold); border-radius: 12px; padding: 8px 14px; }
+.m-header .m-logo { font-family:'Bangers',cursive; font-size: 26px; color: var(--gold);
+  letter-spacing: 1px; text-shadow: 0 2px 0 #2a0000; white-space: nowrap; }
+.phase-badge { font-family:'Bangers',cursive; font-size: 17px; padding: 4px 14px;
+  border-radius: 99px; background: linear-gradient(180deg,#c8001a,#5a0000);
+  border: 2px solid var(--border-gold); white-space: nowrap; }
+.m-header .group-hp { flex: 1; min-width: 200px; }
+.conn-pill { font-size: 13px; padding: 4px 10px; border-radius: 99px; background: rgba(0,0,0,0.5);
+  border: 1px solid rgba(255,215,0,0.4); white-space: nowrap; }
+.conn-pill .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#5fd98f;
+  margin-right:5px; box-shadow:0 0 6px #5fd98f; }
+
+.m-stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  position: relative; border-radius: 16px; padding: 14px; min-height: 280px;
+  background: radial-gradient(circle at 50% 35%, var(--phase-glow, rgba(100,0,100,0.3)), transparent 65%); }
+.m-stage .boss-stage { width: clamp(180px, 26vh, 320px); }
+.m-stage .boss-hp { width: min(640px, 90%); margin-top: 6px; }
+.boss-name-tag { font-family:'Bangers',cursive; font-size: clamp(22px,3.4vw,40px);
+  color: #ff7a7a; letter-spacing: 2px; text-shadow: 0 3px 0 #1a0000, 0 0 16px rgba(255,60,60,0.7);
+  margin-bottom: 4px; text-align: center; }
+.phase-name-tag { font-family:'Bangers',cursive; font-size: clamp(13px,1.8vw,20px);
+  color: var(--gold); letter-spacing: 2px; margin-bottom: 6px; }
+.boss-dmg-float { position: absolute; top: 30%; left: 50%; transform: translateX(-50%);
+  font-family:'Bangers',cursive; font-size: 40px; color: #ffe14a; opacity: 0;
+  text-shadow: 0 3px 0 #5a0000, 0 0 16px rgba(255,200,0,0.8); pointer-events: none; }
+.boss-dmg-float.show { animation: dmgFloat .9s ease-out; }
+@keyframes dmgFloat { 0%{ opacity:0; transform: translate(-50%,10px) scale(0.6);}
+  25%{ opacity:1; transform: translate(-50%,-10px) scale(1.15);}
+  100%{ opacity:0; transform: translate(-50%,-60px) scale(1);} }
+
+/* Parte inferior: clanes + log */
+.m-bottom { display: grid; grid-template-columns: repeat(5, 1fr) minmax(240px, 1.5fr); gap: 8px; }
+.clan-panel { position: relative; border: 2px solid var(--clan-color,#888); border-radius: 12px;
+  padding: 8px 6px; text-align: center; background: linear-gradient(170deg, rgba(40,24,12,0.95), rgba(15,8,4,0.97));
+  transition: box-shadow .3s, transform .12s; }
+.clan-panel.charged { box-shadow: 0 0 18px 2px var(--clan-lite, #ffd700);
+  border-color: var(--clan-lite,#ffd700); }
+.clan-panel.manual-on { cursor: pointer; }
+.clan-panel.manual-on:active { transform: translateY(2px); }
+.clan-panel.cursed { filter: grayscale(0.5) brightness(0.7); }
+.clan-shield { display: block; margin: 0 auto 2px; }
+.clan-panel .cp-name { font-family:'Bangers',cursive; font-size: 14px; letter-spacing:.5px;
+  color: var(--clan-lite,#fff); line-height: 1; }
+.clan-panel .cp-count { font-family:'Bangers',cursive; font-size: 26px; color: var(--text-light); }
+.clan-panel .cp-count small { font-size: 12px; color: #c9b48a; }
+.clan-panel .cp-ability { font-size: 10.5px; color: #d9c9a8; line-height: 1.15; margin-top: 2px; }
+.clan-panel .cp-fx { position: absolute; top: 2px; right: 4px; font-size: 18px; }
+.clan-panel .cp-charged-tag { font-size: 10px; color: var(--clan-lite,#ffd700); margin-top: 1px; min-height: 12px; }
+
+.attack-log { border: 2px solid var(--border-gold); border-radius: 12px; padding: 8px 10px;
+  background: rgba(0,0,0,0.55); display: flex; flex-direction: column; overflow: hidden; }
+.attack-log h4 { font-family:'Bangers',cursive; font-size: 16px; color: var(--gold);
+  letter-spacing: 1px; text-align: center; margin-bottom: 4px; }
+.log-list { flex: 1; overflow: hidden; display: flex; flex-direction: column; gap: 3px; }
+.log-line { font-size: 12px; line-height: 1.25; padding: 4px 6px; border-radius: 6px;
+  background: rgba(255,255,255,0.05); border-left: 3px solid #888; }
+.log-line.log-new { animation: logIn .38s ease-out; }
+@keyframes logIn { from{ transform: translateX(50px); opacity:0; } to{ transform: translateX(0); opacity:1; } }
+.log-line .lg-who { font-family:'Bangers',cursive; letter-spacing:.5px; }
+.log-line .lg-val { float: right; font-family:'Bangers',cursive; }
+.log-empty { font-size: 12px; color: #9a8a6a; text-align: center; padding: 14px 4px; }
+
+/* Controles del maestro */
+.m-controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+  background: rgba(0,0,0,0.4); border: 2px solid var(--border-gold); border-radius: 12px; padding: 10px; }
+.m-controls .btn { font-size: 15px; padding: 9px 14px; }
+.manual-hint { width: 100%; text-align: center; font-size: 12.5px; color: #ffce8a; }
+.manual-hint b { color: #ffe14a; }
+
+/* ============================================================
+   FX MAESTRO (flash daño boss al grupo)
+   ============================================================ */
+#fxRedFlash { position: fixed; inset: 0; z-index: 60; pointer-events: none;
+  background: radial-gradient(circle, rgba(200,0,0,0.0), rgba(160,0,0,0.55)); opacity: 0; }
+#fxRedFlash.flash { animation: redFlash .6s ease-out; }
+@keyframes redFlash { 0%{opacity:0;} 30%{opacity:1;} 100%{opacity:0;} }
+.screen-shake { animation: screenShake .4s ease-in-out; }
+@keyframes screenShake { 0%,100%{transform:translate(0,0);} 25%{transform:translate(-6px,3px);}
+  50%{transform:translate(5px,-4px);} 75%{transform:translate(-3px,5px);} }
+#fxLayer { position: fixed; inset: 0; z-index: 58; pointer-events: none; }
+.projectile { position: fixed; width: 40px; height: 40px; display: flex; align-items: center;
+  justify-content: center; font-size: 26px; border-radius: 50%; will-change: transform;
+  box-shadow: 0 0 16px 4px currentColor; }
+
+/* ============================================================
+   MODO GUERRERO
+   ============================================================ */
+#screen-guerrero { flex-direction: column; align-items: center; position: relative; z-index: 1;
+  min-height: 100dvh; padding: 14px; }
+.gv { width: 100%; max-width: 460px; flex-direction: column; align-items: stretch; gap: 12px; margin: auto; }
+
+/* Pantalla unirse */
+#gv-join .g-logo { font-family:'Bangers',cursive; font-size: 40px; color: var(--gold);
+  text-align: center; text-shadow: 0 3px 0 #2a0000, 0 0 14px rgba(255,90,90,0.5); }
+#gv-join .g-sub { text-align: center; font-size: 14px; color: #ffce8a; margin-bottom: 4px; }
+.g-q { font-family:'Bangers',cursive; font-size: 20px; color: var(--gold); text-align: center; }
+.clan-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.clan-pick-btn { display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: 12px;
+  border: 2px solid var(--clan-color,#888); background: linear-gradient(160deg, rgba(40,24,12,0.95), rgba(15,8,4,0.97));
+  font-family:'Bangers',cursive; font-size: 15px; letter-spacing: .5px; transition: transform .1s, box-shadow .2s; }
+.clan-pick-btn .cpb-icon { font-size: 26px; }
+.clan-pick-btn.sel { box-shadow: 0 0 16px 2px var(--clan-lite,#ffd700); transform: scale(1.03);
+  background: linear-gradient(160deg, var(--clan-color), rgba(15,8,4,0.97)); }
+.name-input { width: 100%; padding: 12px; border-radius: 10px; border: 2px solid var(--border-gold);
+  background: rgba(0,0,0,0.5); color: var(--text-light); font-size: 16px; text-align: center; }
+.name-input::placeholder { color: #9a8a6a; }
+.join-err { color: #ff9a9a; font-size: 13px; text-align: center; min-height: 16px; }
+
+/* Sala de espera */
+#gv-wait { text-align: center; }
+#gv-wait .wait-title { font-family:'Bangers',cursive; font-size: 30px; color: var(--gold);
+  text-shadow: 0 3px 0 #2a0000, 0 0 14px rgba(255,90,90,0.5); }
+.wait-boss { width: 140px; margin: 4px auto; }
+.wait-clan { font-family:'Bangers',cursive; font-size: 22px; }
+.wait-hero { font-size: 15px; color: #ffce8a; }
+.wait-count { font-family:'Bangers',cursive; font-size: 26px; color: var(--gold); margin-top: 6px; }
+.wait-dots { font-size: 15px; color: #c9b48a; }
+.wait-particles { position: relative; height: 50px; }
+.wait-particles span { position: absolute; bottom: 0; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--gold); opacity: .7; animation: waitRise 2.4s ease-in infinite; }
+@keyframes waitRise { from{ transform: translateY(0); opacity:.8;} to{ transform: translateY(-46px); opacity:0;} }
+
+/* Panel de batalla */
+#gv-battle { gap: 10px; }
+.gb-hpbars { display: flex; flex-direction: column; gap: 6px; }
+.gb-clan-card { text-align: center; }
+.gb-clan-card .gbc-shield { margin: 0 auto 2px; }
+.gb-clan-card .gbc-clan { font-family:'Bangers',cursive; font-size: 22px; color: var(--clan-lite,#fff); }
+.gb-clan-card .gbc-hero { font-size: 14px; color: #ffce8a; }
+.energy-box { margin-top: 8px; }
+.energy-box .eb-label { display: flex; justify-content: space-between; font-family:'Bangers',cursive;
+  font-size: 15px; margin-bottom: 3px; }
+.energy-outer { width: 100%; height: 22px; background: rgba(0,0,0,0.6); border: 2px solid #1a0a00;
+  border-radius: 99px; overflow: hidden; }
+.energy-inner { height: 100%; width: 0%; border-radius: 99px;
+  background: linear-gradient(90deg,#ffe14a,#ff8a00); transition: width .65s cubic-bezier(.2,1,.3,1); }
+.btn-reto { width: 100%; font-size: 20px; padding: 16px; background: linear-gradient(180deg,#7ed135,#3d7a14); }
+.btn-reto .br-cd { display: block; font-size: 13px; margin-top: 2px; }
+.btn-attack { width: 100%; font-size: 24px; padding: 20px 16px; border-radius: 14px;
+  background: linear-gradient(180deg,#5a5a5a,#2a2a2a); border-bottom: 4px solid rgba(0,0,0,0.5);
+  font-family:'Bangers',cursive; letter-spacing: 1px; transition: transform .1s, box-shadow .2s, filter .2s; }
+.btn-attack .ba-sub { display: block; font-size: 13px; font-family:'Fredoka One'; margin-top: 3px; opacity: .9; }
+.btn-attack.ready { background: linear-gradient(180deg, var(--clan-lite), var(--clan-color));
+  box-shadow: 0 0 22px 3px var(--clan-lite); animation: attackPulse 1s ease-in-out infinite; color:#fff; }
+@keyframes attackPulse { 0%,100%{ box-shadow: 0 0 16px 2px var(--clan-lite);} 50%{ box-shadow: 0 0 30px 6px var(--clan-lite);} }
+.btn-attack.frozen { background: linear-gradient(180deg,#7fbfe0,#2a6a8a); }
+.btn-attack.cursed { background: linear-gradient(180deg,#5a2a5a,#2a0a2a); text-decoration: line-through; }
+.btn-attack:active { transform: translateY(2px); }
+.reto-card { background: rgba(0,0,0,0.4); border: 2px dashed var(--border-gold); border-radius: 12px; padding: 10px 12px; }
+.reto-card .rc-title { font-family:'Bangers',cursive; font-size: 15px; color: var(--gold); }
+.reto-card .rc-text { font-size: 15px; color: var(--text-light); margin: 4px 0; }
+.reto-card .rc-cd { font-size: 13px; color: #ffce8a; }
+.gb-fx-banner { border-radius: 10px; padding: 8px 12px; font-size: 14px; text-align: center;
+  font-family:'Bangers',cursive; letter-spacing: 1px; }
+.gb-fx-banner.ice { background: rgba(40,120,180,0.45); border: 2px solid #6fc0e0; }
+.gb-fx-banner.curse { background: rgba(80,20,80,0.5); border: 2px solid #b06bff; }
+.gb-fx-banner.plague { background: rgba(30,110,40,0.45); border: 2px solid #6fd98f; }
+.gb-toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 70;
+  background: rgba(160,0,0,0.9); border: 2px solid #ff8a8a; border-radius: 10px; padding: 8px 16px;
+  font-family:'Bangers',cursive; font-size: 18px; opacity: 0; }
+.gb-toast.show { animation: toastIn 1.4s ease-out; }
+@keyframes toastIn { 0%{opacity:0; transform: translate(-50%,-14px);} 18%{opacity:1; transform: translate(-50%,0);}
+  82%{opacity:1;} 100%{opacity:0; transform: translate(-50%,-10px);} }
+.gv-frozen-overlay { position: fixed; inset: 0; z-index: 40; pointer-events: none;
+  background: linear-gradient(180deg, rgba(80,160,220,0.28), rgba(20,80,140,0.34)); display: none; }
+.gv-frozen-overlay.on { display: block; }
+
+/* ============================================================
+   OVERLAYS (transición de fase / especial / victoria / derrota)
+   ============================================================ */
+.overlay { position: fixed; inset: 0; z-index: 80; display: none; align-items: center;
+  justify-content: center; flex-direction: column; text-align: center; padding: 24px; }
+.overlay.show { display: flex; }
+#overlay-phase { background: rgba(5,2,0,0.92); }
+#overlay-phase.show { animation: ovIn .3s ease-out; }
+#overlay-phase .ph-warn { font-family:'Bangers',cursive; font-size: clamp(20px,4vw,34px); color:#ff6a6a;
+  letter-spacing: 2px; text-shadow: 0 0 18px rgba(255,40,40,0.8); }
+#overlay-phase .ph-name { font-family:'Bangers',cursive; font-size: clamp(34px,9vw,80px); color: var(--gold);
+  letter-spacing: 3px; text-shadow: 0 4px 0 #2a0000, 0 0 30px rgba(255,120,40,0.8);
+  animation: phPulse 1.2s ease-in-out infinite; }
+@keyframes phPulse { 0%,100%{ transform: scale(1); filter: brightness(1);} 50%{ transform: scale(1.05); filter: brightness(1.3);} }
+#overlay-phase .ph-label { font-size: 18px; color: #ffce8a; margin-top: 8px; }
+@keyframes ovIn { from{opacity:0;} to{opacity:1;} }
+
+#overlay-special { background: rgba(5,2,0,0.0); pointer-events: none; }
+.btn-attack:disabled { cursor: not-allowed; }
+#overlay-special .sp-card { font-family:'Bangers',cursive; padding: 30px 40px; border-radius: 20px;
+  border: 4px solid #fff; animation: spIn .5s cubic-bezier(.2,1.4,.4,1); }
+#overlay-special.fx-curse .sp-card { background: radial-gradient(circle, #5a1a5a, #1a0a1a); border-color:#d0a0ff; }
+#overlay-special.fx-ice .sp-card { background: radial-gradient(circle, #1a5a8a, #0a1a2a); border-color:#a0e0ff; }
+#overlay-special.fx-plague .sp-card { background: radial-gradient(circle, #1a6a2a, #0a1a0a); border-color:#a0ffb0; }
+#overlay-special .sp-icon { font-size: 70px; }
+#overlay-special .sp-name { font-size: clamp(28px,6vw,52px); letter-spacing: 2px; color:#fff;
+  text-shadow: 0 3px 0 #000; }
+#overlay-special .sp-desc { font-family:'Fredoka One'; font-size: 16px; color:#fff; margin-top: 6px; }
+@keyframes spIn { from{ transform: scale(0.3) rotate(-12deg); opacity:0;} to{ transform: scale(1) rotate(0); opacity:1;} }
+
+#overlay-victory { background: radial-gradient(circle at 50% 40%, #2a1a00, #050200 75%); }
+#overlay-victory .vic-title { font-family:'Bangers',cursive; font-size: clamp(34px,8vw,72px);
+  color: var(--gold); letter-spacing: 2px; text-shadow: 0 4px 0 #2a0000, 0 0 30px rgba(255,200,0,0.7); }
+#overlay-victory .vic-sub { font-family:'Bangers',cursive; font-size: clamp(18px,3.4vw,28px);
+  color: #ffce8a; letter-spacing: 2px; margin-bottom: 14px; }
+.vic-rank { width: min(420px, 92vw); }
+.vic-rank h4 { font-family:'Bangers',cursive; font-size: 20px; color: var(--gold); margin-bottom: 6px; }
+.vic-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 12px;
+  margin-bottom: 5px; border-radius: 10px; background: rgba(255,255,255,0.06); border-left: 5px solid var(--clan-color,#888);
+  font-family:'Bangers',cursive; font-size: 16px; letter-spacing: .5px; }
+.vic-row .vr-pts { color: var(--gold); }
+#confetti { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+#confetti span { position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 2px;
+  animation: confettiFall linear forwards; }
+@keyframes confettiFall { to { transform: translateY(110vh) rotate(540deg); opacity: .9; } }
+
+#overlay-defeat { background: rgba(5,0,0,0.95); }
+#overlay-defeat .def-title { font-family:'Bangers',cursive; font-size: clamp(32px,7vw,64px);
+  color: #ff4040; letter-spacing: 2px; text-shadow: 0 0 24px rgba(255,0,0,0.8); }
+#overlay-defeat .def-sub { font-size: 16px; color: #e0a0a0; margin: 10px 0 18px; }
+
+/* ============================================================
+   TASK 2 + 3 — RETO ASIGNADO Y TEST DE RECARGA
+   ============================================================ */
+.reto-asignado {
+  background: rgba(0,0,0,0.55);
+  border: 2px dashed var(--border-gold);
+  border-radius: 12px;
+  padding: 12px 14px;
+  text-align: center;
+  font-family: 'Fredoka One', sans-serif;
+  color: var(--text-light);
+  box-shadow: inset 0 0 16px rgba(0,0,0,0.55), 0 0 12px var(--glow-gold);
+  transition: border-color .25s, box-shadow .25s, background .25s;
+}
+.reto-asignado .reto-titulo {
+  font-family: 'Bangers', cursive;
+  font-size: 16px;
+  color: var(--gold);
+  letter-spacing: 1px;
+  text-shadow: 0 2px 0 #2a0000;
+  margin-bottom: 4px;
+}
+.reto-asignado .reto-texto { font-size: 16px; line-height: 1.3; }
+/* Variante cooperativa: resalta retos de alianza */
+.reto-asignado.coop {
+  border-style: solid;
+  border-color: #ff9a3a;
+  background: linear-gradient(160deg, rgba(80,40,0,0.6), rgba(20,8,0,0.75));
+  box-shadow: 0 0 22px rgba(255,150,60,0.55), inset 0 0 16px rgba(0,0,0,0.55);
+  animation: coopPulse 1.8s ease-in-out infinite;
+}
+.reto-asignado.coop .reto-titulo { color: #ffb347; }
+.reto-asignado.coop .reto-texto { color: #ffe0b0; }
+@keyframes coopPulse {
+  0%,100% { box-shadow: 0 0 14px rgba(255,150,60,0.4), inset 0 0 16px rgba(0,0,0,0.55); }
+  50%     { box-shadow: 0 0 30px rgba(255,150,60,0.85), inset 0 0 16px rgba(0,0,0,0.55); }
+}
+
+/* Estados nuevos del botón de ataque */
+.btn-attack.reloading { background: linear-gradient(180deg,#4a3a2a,#241509); color: #ffce8a; }
+.btn-attack.penalty   { background: linear-gradient(180deg,#7a0050,#2a0028); color: #ffb0b0;
+  box-shadow: 0 0 18px rgba(180,0,120,0.55); }
+
+/* Modal del test de recarga */
+#quiz-modal { background: rgba(5,0,10,0.92); z-index: 90; }
+.quiz-card { width: min(440px, 92vw); }
+.quiz-shaker {
+  background: linear-gradient(160deg, rgba(94,58,23,0.96), rgba(20,10,4,0.98));
+  border: 3px solid var(--border-gold);
+  border-radius: 16px;
+  padding: 18px 16px 16px;
+  box-shadow: 0 0 32px rgba(255,215,0,0.45), inset 0 0 26px rgba(0,0,0,0.55);
+}
+.quiz-shaker.shake { animation: quizShake 0.5s ease-in-out; }
+@keyframes quizShake {
+  0%,100% { transform: translate(0,0); }
+  15% { transform: translate(-10px, 4px) rotate(-1.6deg); }
+  30% { transform: translate(11px, -3px) rotate(1.6deg); }
+  45% { transform: translate(-9px, 5px) rotate(-1.2deg); }
+  60% { transform: translate(8px, -4px) rotate(1deg); }
+  80% { transform: translate(-4px, 2px) rotate(-0.6deg); }
+}
+.quiz-title {
+  font-family: 'Bangers', cursive;
+  font-size: 26px;
+  text-align: center;
+  color: var(--gold);
+  letter-spacing: 2px;
+  text-shadow: 0 2px 0 #2a0000, 0 0 14px rgba(255,180,60,0.65);
+}
+.quiz-subtitle {
+  text-align: center;
+  font-size: 13px;
+  color: #ffce8a;
+  margin: 2px 0 12px;
+}
+.quiz-question {
+  font-family: 'Fredoka One', sans-serif;
+  font-size: 16px;
+  color: var(--text-light);
+  background: rgba(0,0,0,0.45);
+  border-left: 4px solid var(--border-gold);
+  border-radius: 8px;
+  padding: 11px 13px;
+  margin-bottom: 12px;
+  line-height: 1.35;
+}
+.quiz-options { display: flex; flex-direction: column; gap: 8px; }
+.quiz-option {
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-family: 'Fredoka One', sans-serif;
+  font-size: 15px;
+  color: var(--text-light);
+  background: linear-gradient(180deg, rgba(94,58,23,0.7), rgba(40,24,12,0.85));
+  border: 2px solid rgba(255,215,0,0.35);
+  border-bottom: 4px solid rgba(0,0,0,0.45);
+  cursor: pointer;
+  transition: transform .08s, border-color .2s, filter .15s;
+}
+.quiz-option:active { transform: translateY(2px); border-bottom-width: 2px; }
+.quiz-option:hover  { border-color: var(--border-gold); }
+.quiz-option:disabled { cursor: default; }
+.quiz-option.correct {
+  background: linear-gradient(180deg,#7ed135,#3d7a14);
+  border-color: #fff; color: #fff;
+  box-shadow: 0 0 22px rgba(126,209,53,0.9);
+}
+.quiz-option.wrong {
+  background: linear-gradient(180deg,#e85555,#9a1a1a);
+  border-color: #fff; color: #fff;
+}
+
+/* Toast verde / rojo de recarga */
+.weapon-toast {
+  position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+  z-index: 95; padding: 10px 18px; border-radius: 12px;
+  font-family: 'Bangers', cursive; font-size: 20px; letter-spacing: 1.5px;
+  opacity: 0; pointer-events: none;
+  text-shadow: 0 2px 0 rgba(0,0,0,0.5);
+}
+.weapon-toast.show { animation: toastIn 1.8s ease-out; }
+.weapon-toast.success { background: linear-gradient(180deg,#3aa84a,#1d6a2a); border:2px solid #b6f0a0; color:#fff;
+  box-shadow: 0 0 20px rgba(60,200,80,0.55); }
+.weapon-toast.danger  { background: linear-gradient(180deg,#c61f1f,#6a0808); border:2px solid #ffb0b0; color:#fff;
+  box-shadow: 0 0 20px rgba(220,40,40,0.55); }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 920px) {
+  .m-bottom { grid-template-columns: repeat(3, 1fr); }
+  .attack-log { grid-column: 1 / -1; min-height: 150px; }
+}
+@media (max-width: 560px) {
+  .m-bottom { grid-template-columns: repeat(2, 1fr); }
+  .m-header .m-logo { font-size: 20px; }
+  .m-controls .btn { font-size: 13px; padding: 8px 10px; }
+}
+</style>
+</head>
+<body>
+
+<div class="epic-bg"></div>
+<div id="fxLayer"></div>
+<div id="fxRedFlash"></div>
+
+<!-- ============================================================
+     PANTALLA 0 — SELECCIÓN DE MODO
+     ============================================================ -->
+<section class="screen active" id="screen-mode">
+  <div class="logo-big epic-title">CLASH OF PE</div>
+  <div class="logo-sub">LA BATALLA DEL REY DUENDE</div>
+  <div class="mode-boss" id="modeBossSvg"></div>
+  <div class="mode-q">¿Cómo accedes?</div>
+  <div class="mode-btns">
+    <button class="mode-btn maestro" onclick="enterMaestro()">
+      <span class="mb-icon">👑</span> SOY EL MAESTRO
+    </button>
+    <button class="mode-btn guerrero" id="btnGuerreroMode" onclick="enterGuerrero()">
+      <span class="mb-icon">⚔️</span> SOY UN GUERRERO
+    </button>
+  </div>
+  <div class="mode-hint" id="modeHint"></div>
+  <div class="bc-warn" id="bcWarn" style="display:none">
+    ⚠ Tu navegador no permite la conexión en tiempo real (BroadcastChannel).
+    El Maestro puede jugar igualmente con el <b>Modo Manual</b> desde la pantalla proyectada.
+  </div>
+</section>
+
+<!-- ============================================================
+     MODO MAESTRO
+     ============================================================ -->
+<section class="screen" id="screen-maestro">
+  <div class="m-header">
+    <span class="m-logo">⚔ CLASH OF PE</span>
+    <span class="phase-badge" id="mPhaseBadge">FASE 1</span>
+    <div class="hp-wrap group-hp mini-hp">
+      <div class="hp-label"><span>❤ HP GRUPO</span><span id="mGroupHpTxt">500 / 500</span></div>
+      <div class="hp-outer"><div class="hp-inner" id="mGroupHpBar" style="width:100%"></div></div>
+    </div>
+    <span class="conn-pill"><span class="dot"></span><span id="mConnCount">0</span> guerreros</span>
+  </div>
+
+  <div class="m-stage" id="mStage">
+    <div class="phase-name-tag" id="mPhaseName">FASE 1 · EL EJÉRCITO DESPIERTA</div>
+    <div class="boss-name-tag">⚠ EL REY DUENDE ⚠</div>
+    <div class="boss-stage phase-1" id="bossStage">
+      <div class="boss-floater"><div class="boss-shaker" id="bossShaker"></div></div>
+    </div>
+    <div class="boss-dmg-float" id="bossDmgFloat"></div>
+    <div class="hp-wrap boss-hp phase-1" id="mBossHpWrap">
+      <div class="hp-label"><span>👑 REY DUENDE</span><span><span id="mBossHpTxt">1000</span> / 1000</span></div>
+      <div class="hp-outer"><div class="hp-inner" id="mBossHpBar" style="width:100%"></div></div>
+    </div>
+  </div>
+
+  <div class="m-bottom" id="mClanPanels">
+    <!-- 5 clan-panel + attack-log generados por JS -->
+  </div>
+
+  <div class="m-controls" id="mControls">
+    <button class="btn btn-green"  id="btnStart"   onclick="maestroStart()">▶ INICIAR BATALLA</button>
+    <button class="btn btn-gold"   onclick="maestroForcePhase(2)">⚡ FASE 2</button>
+    <button class="btn btn-red"    onclick="maestroForcePhase(3)">💀 FASE 3</button>
+    <button class="btn btn-blue"   onclick="maestroAdjustBoss(100)">+100 HP</button>
+    <button class="btn btn-blue"   onclick="maestroAdjustBoss(-100)">−100 HP</button>
+    <button class="btn btn-red"    onclick="maestroKillBoss()">💀 BOSS MUERTO</button>
+    <button class="btn btn-purple" id="btnManual" onclick="toggleManual()">🎮 MODO MANUAL: OFF</button>
+    <button class="btn btn-dark"   onclick="maestroReset()">🔄 REINICIAR</button>
+    <div class="manual-hint" id="manualHint"></div>
+  </div>
+</section>
+
+<!-- ============================================================
+     MODO GUERRERO
+     ============================================================ -->
+<section class="screen" id="screen-guerrero">
+
+  <!-- Pantalla 1: unirse -->
+  <div class="gv active" id="gv-join">
+    <div class="g-logo">CLASH OF PE</div>
+    <div class="g-sub">La Batalla del Rey Duende</div>
+    <div class="g-q">¿Cuál es tu clan?</div>
+    <div class="clan-pick" id="clanPick"></div>
+    <div class="g-q">Tu nombre de héroe</div>
+    <input class="name-input" id="nameInput" maxlength="16" placeholder="Escribe tu nombre..." />
+    <div class="join-err" id="joinErr"></div>
+    <button class="btn btn-gold btn-lg" onclick="guerreroJoin()">⚔ UNIRME A LA BATALLA</button>
+    <button class="btn btn-dark" onclick="backToMode()">↩ Volver</button>
+  </div>
+
+  <!-- Pantalla 2: sala de espera -->
+  <div class="gv" id="gv-wait">
+    <div class="wait-title">⚔ BATALLA FINAL ⚔</div>
+    <div class="wait-boss" id="waitBossSvg"></div>
+    <div class="wait-clan" id="waitClan">Clan</div>
+    <div class="wait-hero" id="waitHero">Héroe</div>
+    <div class="wait-count" id="waitCount">Guerreros conectados: 0 / 25</div>
+    <div class="wait-particles" id="waitParticles"></div>
+    <div class="wait-dots">Esperando al Gran Maestro...</div>
+    <button class="btn btn-dark" onclick="guerreroLeave()">↩ Salir</button>
+  </div>
+
+  <!-- Pantalla 3: panel de batalla -->
+  <div class="gv" id="gv-battle">
+    <div class="gb-hpbars panel" style="padding:10px">
+      <span class="rivet tl"></span><span class="rivet tr"></span>
+      <div class="hp-wrap boss-hp mini-hp phase-1" id="gBossHpWrap">
+        <div class="hp-label"><span>👑 HP DUENDE</span><span id="gBossHpTxt">1000</span></div>
+        <div class="hp-outer"><div class="hp-inner" id="gBossHpBar" style="width:100%"></div></div>
+      </div>
+      <div class="hp-wrap group-hp mini-hp" style="margin-top:6px">
+        <div class="hp-label"><span>❤ HP GRUPO</span><span id="gGroupHpTxt">500</span></div>
+        <div class="hp-outer"><div class="hp-inner" id="gGroupHpBar" style="width:100%"></div></div>
+      </div>
+    </div>
+
+    <div class="panel gb-clan-card" id="gClanCard">
+      <span class="rivet tl"></span><span class="rivet tr"></span>
+      <span class="rivet bl"></span><span class="rivet br"></span>
+      <div id="gClanShield"></div>
+      <div class="gbc-clan" id="gClanName">Clan</div>
+      <div class="gbc-hero" id="gHeroName">Héroe</div>
+    </div>
+
+    <!-- TASK 2: contenedor del reto asignado aleatorio -->
+    <div id="reto-asignado" class="reto-asignado">
+      <div class="reto-titulo">📋 TU RETO FÍSICO</div>
+      <div class="reto-texto" id="retoTexto">Esperando reto...</div>
+    </div>
+
+    <button class="btn-attack" id="btnAttack" onclick="guerreroAttack()">
+      <span id="attackMain">⚔ ATAQUE</span>
+      <span class="ba-sub" id="attackSub">Pulsa para atacar</span>
+    </button>
+
+    <div class="gb-fx-banner" id="gFxBanner" style="display:none"></div>
+
+    <button class="btn btn-dark" onclick="guerreroLeave()">↩ Salir de la batalla</button>
+  </div>
+
+  <div class="gv-frozen-overlay" id="gFrozen"></div>
+  <div class="gb-toast" id="gToast"></div>
+  <!-- TASK 3: aviso verde/rojo de recarga/fallo del arma -->
+  <div class="weapon-toast" id="weaponToast"></div>
+</section>
+
+<!-- ============================================================
+     OVERLAYS
+     ============================================================ -->
+<div class="overlay" id="overlay-phase">
+  <div class="ph-warn" id="phWarn">⚠ EL REY DUENDE DESPIERTA SU VERDADERO PODER ⚠</div>
+  <div class="ph-name" id="phName">FASE 2</div>
+  <div class="ph-label" id="phLabel">La Furia del Duende</div>
+</div>
+
+<div class="overlay" id="overlay-special">
+  <div class="sp-card">
+    <div class="sp-icon" id="spIcon">💀</div>
+    <div class="sp-name" id="spName">MALDICIÓN</div>
+    <div class="sp-desc" id="spDesc">El Rey Duende lanza una carta oscura...</div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay-victory">
+  <div id="confetti"></div>
+  <div class="vic-title">🏆 ¡EL REINO ESTÁ SALVADO! 🏆</div>
+  <div class="vic-sub">LA GUARDIA ETERNA OS RECIBE</div>
+  <div class="vic-rank panel">
+    <span class="rivet tl"></span><span class="rivet tr"></span>
+    <span class="rivet bl"></span><span class="rivet br"></span>
+    <h4>⚔ CONTRIBUCIÓN POR CLAN ⚔</h4>
+    <div id="vicRankList"></div>
+  </div>
+  <button class="btn btn-gold btn-lg" id="vicCloseBtn" onclick="closeOverlays()" style="margin-top:16px;display:none">✓ Continuar</button>
+</div>
+
+<div class="overlay" id="overlay-defeat">
+  <div class="def-title">💀 EL REINO HA CAÍDO 💀</div>
+  <div class="def-sub">El Rey Duende ha destruido las aldeas...</div>
+  <button class="btn btn-red btn-lg" id="defRetryBtn" onclick="defeatRetry()">🔄 INTENTARLO DE NUEVO</button>
+</div>
+
+<!-- TASK 3: modal del Test de Recarga del Arma -->
+<div class="overlay" id="quiz-modal">
+  <div class="quiz-card">
+    <div class="quiz-shaker" id="quizShaker">
+      <div class="quiz-title">⚙ RECARGA TU ARMA ⚙</div>
+      <div class="quiz-subtitle">Responde correctamente para volver a atacar al Rey Duende</div>
+      <div class="quiz-question" id="quizQuestion">¿...?</div>
+      <div class="quiz-options" id="quizOptions"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   CLASH OF PE — LA BATALLA DEL REY DUENDE
+   Boss fight cooperativo · un único archivo · BroadcastChannel
+   ============================================================ */
+
+/* ---------- CONSTANTES ---------- */
+const CHANNEL_NAME = 'clash_boss_fight';
+const STATE_KEY    = 'bossfight_state_v1';
+const IDENTITY_KEY = 'bossfight_identity_v1';
+const MAX_LOG      = 8;
+const MAX_PLAYERS  = 25;
+
+/* ---------- TASK 1: BANCOS DE RETOS Y PREGUNTAS ---------- */
+const BANCO_RETOS = [
+  { tipo: 'individual', texto: '⚔️ Haz 15 Sentadillas profundas' },
+  { tipo: 'individual', texto: '⚔️ Haz 10 Flexiones de pecho' },
+  { tipo: 'individual', texto: '⚔️ Mantén 20 segundos de Plancha abdominal' },
+  { tipo: 'individual', texto: '⚔️ Haz 20 Jumping Jacks' },
+  { tipo: 'coop', texto: '🤝 ¡ALIANZA! Choca los 5 en el aire saltando con alguien de otro clan' },
+  { tipo: 'coop', texto: '🤝 ¡ALIANZA! Haced 10 sentadillas sincronizadas con un miembro de otro clan' }
+];
+
+const BANCO_PREGUNTAS = [
+  { q: "¿Para qué sirve principalmente el calentamiento antes de enfrentarnos al Rey Duende?", options: ["Para prevenir lesiones y preparar el cuerpo", "Para cansarnos más", "Para ganar XP", "Para mejorar la flexibilidad estática"], correctIndex: 0 },
+  { q: "Al realizar una sentadilla, ¿qué grupo muscular trabaja principalmente?", options: ["Pectoral", "Cuádriceps y glúteos", "Bíceps", "Abdominales"], correctIndex: 1 },
+  { q: "Si en mitad de la batalla tu frecuencia cardíaca es muy alta, ¿qué capacidad física estás trabajando más?", options: ["Flexibilidad", "Equilibrio", "Fuerza explosiva", "Resistencia cardiovascular"], correctIndex: 3 },
+  { q: "En un reto cooperativo de nuestra aldea, si un compañero falla, lo mejor es...", options: ["Echarle la culpa", "Dejarle solo", "Animarle y buscar una estrategia juntos", "Rendirse"], correctIndex: 2 },
+  { q: "¿Cuál de estos es un hábito saludable para recuperar energía tras la batalla?", options: ["Dormir 8 horas e hidratarse", "Beber bebidas energéticas", "Comer bollería", "Estar en el sofá con el móvil"], correctIndex: 0 }
+];
+
+const CLAN_ORDER = ['barbaros','arqueros','gigantes','sanadoras','dragones'];
+const CLANS = {
+  barbaros:  { id:'barbaros',  name:'Los Bárbaros',  hero:'Rey Bárbaro',      icon:'⚔️', color:'#c0392b', lite:'#ff7a5c' },
+  arqueros:  { id:'arqueros',  name:'Los Arqueros',  hero:'Maestra Arquera',  icon:'🏹', color:'#7d3c98', lite:'#c98fe0' },
+  gigantes:  { id:'gigantes',  name:'Los Gigantes',  hero:'Gran Guardián',    icon:'🛡️', color:'#1a5276', lite:'#5fb0d6' },
+  sanadoras: { id:'sanadoras', name:'Las Sanadoras', hero:'Sacerdotisa Real', icon:'💚', color:'#1e8449', lite:'#5fd98f' },
+  dragones:  { id:'dragones',  name:'Los Dragones',  hero:'Señor Dragón',     icon:'🐉', color:'#784212', lite:'#e0a040' },
+};
+
+const ABILITIES = {
+  barbaros:  { name:'Golpe Berserker',    icon:'⚔️', damage:80,  heal:0,  reto:'15 sentadillas con salto sin parar',          cooldown:35, description:'Ataque de daño puro. El más poderoso del juego.',           fase3Bonus:true  },
+  arqueros:  { name:'Lluvia de Flechas',  icon:'🏹', damage:40,  heal:0,  doubleShot:true, reto:'Sprint de ida y vuelta al fondo del gym ×2', cooldown:25, description:'Doble ataque rápido. Ideal para presión constante.', fase3Bonus:true  },
+  gigantes:  { name:'Escudo Protector',   icon:'🛡️', damage:20,  heal:0,  isShield:true, shieldDuration:20000, reto:'Plancha isométrica aguantando 40 segundos', cooldown:40, description:'Activa escudo grupal 20s. Reduce el daño del boss a la mitad.', fase3Bonus:false },
+  sanadoras: { name:'Curación del Reino', icon:'💚', damage:0,   heal:50, reto:'30 jumping jacks consecutivos',               cooldown:28, description:'Recupera 50 HP del grupo. Imprescindible en Fase 3.',       fase3Bonus:false },
+  dragones:  { name:'Fuego Legendario',   icon:'🐉', damage:150, heal:0,  requiresAllClan:true, reto:'10 burpees — TODOS los Dragones a la vez', cooldown:60, description:'El ataque definitivo. Requiere coordinación de todo el clan.', fase3Bonus:true  },
+};
+
+const BOSS_PHASES = {
+  1: { attackInterval:30000, attackDamage:30, specialInterval:null,  specials:[],                       label:'EL EJÉRCITO DESPIERTA', glow:'rgba(120,0,120,0.32)' },
+  2: { attackInterval:20000, attackDamage:50, specialInterval:60000, specials:['curse','ice','plague'], label:'LA FURIA DEL DUENDE',   glow:'rgba(170,60,0,0.40)' },
+  3: { attackInterval:15000, attackDamage:80, specialInterval:45000, specials:['curse','ice','plague'], berserkMode:true, label:'LA RESISTENCIA FINAL', glow:'rgba(190,0,0,0.48)' },
+};
+
+const SPECIALS = {
+  curse:  { name:'MALDICIÓN ANCESTRAL', icon:'💀', desc:'¡El clan más fuerte queda maldito 15s!',  duration:15000, fxClass:'fx-curse' },
+  ice:    { name:'TRAMPA DE HIELO',     icon:'❄', desc:'¡Todos los héroes congelados 10s!',        duration:10000, fxClass:'fx-ice' },
+  plague: { name:'PLAGA TÓXICA',        icon:'🤢', desc:'¡El daño de todos se reduce a la mitad 20s!', duration:20000, fxClass:'fx-plague' },
+};
+
+/* ---------- SVG DEL REY DUENDE ---------- */
+const BOSS_SVG = `
+<svg viewBox="0 0 200 240" class="boss-svg" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bfHood" cx="0.5" cy="0.3" r="0.78">
+      <stop offset="0%" stop-color="#5a1a4a"/><stop offset="55%" stop-color="#2a0a25"/><stop offset="100%" stop-color="#0a0010"/>
+    </radialGradient>
+    <linearGradient id="bfCrown" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff3a0"/><stop offset="50%" stop-color="#ffcc33"/><stop offset="100%" stop-color="#8a5a10"/>
+    </linearGradient>
+    <radialGradient id="bfOrb" cx="0.5" cy="0.4" r="0.7">
+      <stop offset="0%" stop-color="#ffffff"/><stop offset="40%" stop-color="#b06bff"/><stop offset="100%" stop-color="#3a005a"/>
+    </radialGradient>
+  </defs>
+  <ellipse class="boss-aura" cx="100" cy="152" rx="94" ry="84"/>
+  <ellipse class="boss-aura" cx="100" cy="152" rx="70" ry="60" style="opacity:.35"/>
+  <line x1="150" y1="226" x2="173" y2="72" stroke="#241308" stroke-width="8" stroke-linecap="round"/>
+  <line x1="150" y1="226" x2="173" y2="72" stroke="#5a3a1a" stroke-width="3" stroke-linecap="round"/>
+  <circle class="boss-orb" cx="175" cy="62" r="15" fill="url(#bfOrb)"/>
+  <circle cx="175" cy="62" r="15" fill="none" stroke="#1a0010" stroke-width="2"/>
+  <path d="M 28 224 Q 28 158 100 148 Q 172 158 172 224 Z" fill="url(#bfHood)" stroke="#1a0010" stroke-width="3"/>
+  <path d="M 48 132 Q 58 56 100 46 Q 142 56 152 132 Q 140 152 100 158 Q 60 152 48 132 Z" fill="url(#bfHood)" stroke="#1a0010" stroke-width="3"/>
+  <ellipse cx="100" cy="118" rx="40" ry="44" fill="#08000a"/>
+  <ellipse class="boss-eye" cx="84" cy="114" rx="9.5" ry="12"/>
+  <ellipse class="boss-eye" cx="116" cy="114" rx="9.5" ry="12"/>
+  <circle cx="84" cy="116" r="3" fill="#2a0000"/>
+  <circle cx="116" cy="116" r="3" fill="#2a0000"/>
+  <circle cx="81" cy="110" r="2" fill="#fff" opacity="0.85"/>
+  <circle cx="113" cy="110" r="2" fill="#fff" opacity="0.85"/>
+  <path d="M 78 140 L 84 145 L 90 140 L 96 145 L 102 140 L 108 145 L 114 140 L 120 145 L 124 140" fill="none" stroke="#e8d28a" stroke-width="2"/>
+  <path d="M 52 70 L 64 42 L 76 64 L 88 32 L 100 58 L 112 32 L 124 64 L 136 42 L 148 70 Z" fill="url(#bfCrown)" stroke="#5a3a00" stroke-width="2.5"/>
+  <circle cx="76" cy="58" r="3.6" fill="#ff3030" stroke="#5a0010" stroke-width="1"/>
+  <circle cx="100" cy="52" r="4.6" fill="#ff2020" stroke="#5a0010" stroke-width="1"/>
+  <circle cx="124" cy="58" r="3.6" fill="#ff3030" stroke="#5a0010" stroke-width="1"/>
+  <path d="M 36 204 L 54 197 L 60 209 L 47 219 Z" fill="#cbbca0" stroke="#1a0010" stroke-width="2"/>
+  <path d="M 146 210 q 10 -6 18 0 q -1 11 -11 12 q -8 -4 -7 -12 Z" fill="#cbbca0" stroke="#1a0010" stroke-width="2"/>
+</svg>`;
+
+function clanShieldSVG(clan, size){
+  const c = CLANS[clan];
+  return `<svg viewBox="0 0 64 72" width="${size}" height="${Math.round(size*72/64)}" class="clan-shield">
+    <path d="M32 2 L60 12 L60 36 Q60 60 32 70 Q4 60 4 36 L4 12 Z" fill="${c.color}" stroke="#1a0e02" stroke-width="3"/>
+    <path d="M32 2 L60 12 L60 36 Q60 60 32 70 Q4 60 4 36 L4 12 Z" fill="none" stroke="#ffd700" stroke-width="1.4" opacity="0.65"/>
+    <text x="32" y="46" font-size="30" text-anchor="middle">${c.icon}</text>
+  </svg>`;
+}
+
+/* ---------- UTILIDADES ---------- */
+const $ = id => document.getElementById(id);
+const now = () => Date.now();
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+function uid(){ return 'p_' + Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-3); }
+function getPhase(hp){ return hp > 667 ? 1 : hp > 334 ? 2 : 3; }
+function phaseConfig(){ return BOSS_PHASES[getPhase(gameState.bossHp)]; }
+function countClan(clan){ return Object.values(gameState.players).filter(p => p.clan === clan).length; }
+
+function tweenNum(el, to){
+  if(!el) return;
+  to = Math.round(to);
+  const from = parseFloat(el.dataset.v || el.textContent) || 0;
+  if(from === to){ el.textContent = to; el.dataset.v = to; return; }
+  el.dataset.v = to;
+  const start = performance.now(), dur = 480;
+  function step(t){
+    const k = Math.min(1, (t - start) / dur);
+    el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1-k,3)));
+    if(k < 1 && el.dataset.v == to) requestAnimationFrame(step);
+    else if(el.dataset.v == to) el.textContent = to;
+  }
+  requestAnimationFrame(step);
+}
+
+/* ---------- ESTADO ---------- */
+function freshState(){
+  return {
+    phase:'lobby',                 // lobby | battle | victory | defeat
+    bossHp:1000, bossMaxHp:1000,
+    bossPhase:1,
+    groupHp:500, groupMaxHp:500,
+    players:{},                    // id -> { id,name,clan,energy,charged,totalDamage,lastSeen }
+    attackLog:[],                  // más recientes primero
+    bossEffect:null,               // 'curse'|'ice'|'plague'|null
+    shieldActive:false, shieldUntil:0,
+    iceUntil:0, plagueUntil:0, curseUntil:0, cursedClan:null,
+    clanDamage:{ barbaros:0, arqueros:0, gigantes:0, sanadoras:0, dragones:0 },
+    gameStarted:false, winner:null, startedAt:null, seq:0,
+  };
+}
+
+let role = null;                   // 'maestro' | 'guerrero'
+let gameState = freshState();
+let channel = null;
+const hasBC = typeof BroadcastChannel !== 'undefined';
+
+/* maestro-local */
+let nextBossAttackAt = 0;
+let nextSpecialAt = 0;
+let dragonCharge = {};
+let dragonChargeExpire = 0;
+let manualMode = false;
+let logSeqRef = 0;
+
+/* guerrero-local */
+let myId = null, myName = '', myClan = null, selectedClan = null;
+let currentGV = 'gv-join';
+/* TASK 3: estado del arma (sustituye al cooldown por tiempo) */
+let weaponState = 'ready';     // 'ready' | 'reloading' | 'penalty'
+let penaltyUntil = 0;
+let penaltyTimer = null;
+let currentReto = null;
+let currentQuiz = null;
+
+/* ============================================================
+   ARRANQUE
+   ============================================================ */
+function boot(){
+  $('modeBossSvg').innerHTML = BOSS_SVG;
+  $('waitBossSvg').innerHTML = BOSS_SVG;
+  buildClanPick();
+  // partículas sala de espera
+  let wp = '';
+  for(let i=0;i<8;i++) wp += `<span style="left:${8+i*11}%;animation-delay:${(i*0.3).toFixed(1)}s"></span>`;
+  $('waitParticles').innerHTML = wp;
+  // sugerir guerrero en móvil
+  if(window.innerWidth < 600){
+    $('btnGuerreroMode').classList.add('suggested');
+    $('modeHint').textContent = '📱 Parece que estás en un móvil — entra como Guerrero.';
+  } else {
+    $('modeHint').textContent = '👑 El Maestro abre el juego en la pantalla proyectada. ⚔ Los guerreros, en sus móviles.';
+  }
+  if(!hasBC) $('bcWarn').style.display = 'block';
+  // recordar identidad de guerrero
+  try {
+    const id = JSON.parse(localStorage.getItem(IDENTITY_KEY) || 'null');
+    if(id && id.playerId){ myId = id.playerId; myName = id.name || ''; myClan = id.clan || null; }
+  } catch(e){}
+}
+
+function openChannel(){
+  if(!hasBC) return;
+  channel = new BroadcastChannel(CHANNEL_NAME);
+  channel.onmessage = onChannelMessage;
+}
+
+/* ============================================================
+   COMUNICACIÓN — BroadcastChannel
+   ============================================================ */
+function broadcastState(){
+  if(role !== 'maestro' || !channel) return;
+  gameState.seq = (gameState.seq || 0) + 1;
+  channel.postMessage({ type:'STATE', state: gameState });
+}
+function broadcastEvent(event, data){
+  if(role !== 'maestro' || !channel) return;
+  channel.postMessage({ type:'EVENT', event, data: data || {} });
+}
+function sendToMaestro(msg){ if(channel) channel.postMessage(msg); }
+
+function onChannelMessage(e){
+  const msg = e.data;
+  if(!msg || !msg.type) return;
+  if(role === 'maestro'){
+    if(msg.type === 'HELLO'){ broadcastState(); }
+    else if(msg.type === 'JOIN'){ maestroAddPlayer(msg.playerId, msg.name, msg.clan); broadcastState(); renderMaestro(); }
+    else if(msg.type === 'LEAVE'){ delete gameState.players[msg.playerId]; delete dragonCharge[msg.playerId]; broadcastState(); renderMaestro(); }
+    else if(msg.type === 'ACTION'){ maestroHandleAction(msg.playerId, msg.action); }
+  } else if(role === 'guerrero'){
+    if(msg.type === 'STATE'){ onGuerreroState(msg.state); }
+    else if(msg.type === 'EVENT'){ onGuerreroEvent(msg.event, msg.data); }
+  }
+}
+
+/* ============================================================
+   MODO MAESTRO
+   ============================================================ */
+function enterMaestro(){
+  role = 'maestro';
+  openChannel();
+  // recuperar partida en curso
+  let restored = false;
+  try {
+    const saved = JSON.parse(localStorage.getItem(STATE_KEY) || 'null');
+    if(saved && saved.phase){ gameState = Object.assign(freshState(), saved); restored = true; }
+  } catch(e){}
+  if(!restored) gameState = freshState();
+  logSeqRef = gameState.attackLog.reduce((m,e) => Math.max(m, e.id || 0), 0);
+  // recalcular temporizadores
+  const cfg = phaseConfig();
+  nextBossAttackAt = now() + cfg.attackInterval;
+  nextSpecialAt    = cfg.specialInterval ? now() + cfg.specialInterval : 0;
+  dragonCharge = {};
+  showScreen('screen-maestro');
+  buildClanPanels();
+  renderMaestro();
+  if(channel) broadcastEvent('maestroOnline', {});
+  broadcastState();
+  if(maestroTimer) clearInterval(maestroTimer);
+  if(maestroFast)  clearInterval(maestroFast);
+  maestroTimer = setInterval(maestroLoop, 1000);
+  maestroFast  = setInterval(maestroTimers, 220);
+  if(restored && gameState.phase !== 'lobby') flashManualHint('Partida recuperada de la sesión anterior.');
+}
+let maestroTimer = null, maestroFast = null;
+
+function maestroAddPlayer(id, name, clan){
+  if(!id || !clan || !CLANS[clan]) return;
+  if(!gameState.players[id]){
+    if(Object.keys(gameState.players).length >= MAX_PLAYERS) return;
+    gameState.players[id] = { id, name:(name||'Guerrero').slice(0,16), clan, energy:0, charged:false, totalDamage:0, lastSeen:now() };
+  } else {
+    const p = gameState.players[id];
+    p.name = (name || p.name).slice(0,16);
+    p.clan = clan; p.lastSeen = now();
+  }
+}
+
+function maestroHandleAction(playerId, action){
+  if(!action) return;
+  if(action.kind === 'ping'){
+    if(!gameState.players[playerId]) maestroAddPlayer(playerId, action.name, action.clan);
+    const p = gameState.players[playerId];
+    if(p){ p.lastSeen = now(); if(typeof action.energy === 'number'){ p.energy = action.energy; p.charged = action.energy >= 100; } }
+    return;
+  }
+  if(!gameState.players[playerId]) maestroAddPlayer(playerId, action.name, action.clan);
+  const p = gameState.players[playerId];
+  if(!p) return;
+  if(action.kind === 'reto'){
+    p.energy = 100; p.charged = true;
+    broadcastState(); renderMaestro();
+  } else if(action.kind === 'attack'){
+    maestroProcessAttack(playerId);
+  }
+}
+
+function maestroProcessAttack(playerId){
+  const p = gameState.players[playerId];
+  if(!p || gameState.phase !== 'battle') return;
+  if(gameState.iceUntil > now()) return;
+  if(gameState.cursedClan === p.clan && gameState.curseUntil > now()) return;
+  p.energy = 0; p.charged = false;
+  executeClanAbility(p.clan, playerId);
+}
+
+/* manual: el profesor dispara la habilidad de un clan desde su pantalla */
+function manualAttack(clan){
+  if(!manualMode || gameState.phase !== 'battle') return;
+  executeClanAbility(clan, null);
+}
+
+function executeClanAbility(clan, playerId){
+  const ab = ABILITIES[clan];
+  const phase = getPhase(gameState.bossHp);
+  const plague = gameState.plagueUntil > now();
+  const cName = CLANS[clan].name;
+
+  if(clan === 'dragones'){
+    const key = playerId || ('manual_' + now());
+    dragonCharge[key] = true;
+    dragonChargeExpire = now() + 20000;
+    const need = Math.max(1, countClan('dragones'));
+    const have = Object.keys(dragonCharge).length;
+    if(have >= need){
+      let dmg = ab.damage * (phase === 3 && ab.fase3Bonus ? 2 : 1);
+      if(plague) dmg = Math.floor(dmg/2);
+      dragonCharge = {};
+      addLog('🐉', clan, cName + ' — Fuego Legendario', '−' + dmg + ' HP');
+      flyProjectile(clan); dealBossDamage(dmg, clan, playerId);
+    } else {
+      addLog('🐉', clan, cName + ' cargan Fuego Legendario', have + '/' + need);
+    }
+  }
+  else if(clan === 'gigantes'){
+    let dmg = ab.damage;
+    if(plague) dmg = Math.floor(dmg/2);
+    gameState.shieldActive = true;
+    gameState.shieldUntil = now() + ab.shieldDuration;
+    addLog('🛡️', clan, cName + ' — Escudo Protector', 'Escudo 20s · −' + dmg + ' HP');
+    flyProjectile(clan); dealBossDamage(dmg, clan, playerId);
+  }
+  else if(clan === 'sanadoras'){
+    const heal = ab.heal;
+    gameState.groupHp = clamp(gameState.groupHp + heal, 0, gameState.groupMaxHp);
+    gameState.clanDamage[clan] += heal;
+    addLog('💚', clan, cName + ' — Curación del Reino', '+' + heal + ' HP grupo');
+    flyProjectile(clan, true);
+    renderMaestro();
+  }
+  else if(clan === 'arqueros'){
+    let dmg = ab.damage * (phase === 3 && ab.fase3Bonus ? 2 : 1);
+    if(plague) dmg = Math.floor(dmg/2);
+    addLog('🏹', clan, cName + ' — Lluvia de Flechas', '−' + dmg + ' HP');
+    flyProjectile(clan); dealBossDamage(dmg, clan, playerId);
+    setTimeout(() => {
+      if(gameState.phase !== 'battle') return;
+      addLog('🏹', clan, cName + ' — Lluvia de Flechas (2º)', '−' + dmg + ' HP');
+      flyProjectile(clan); dealBossDamage(dmg, clan, playerId);
+      broadcastState(); renderMaestro();
+    }, 1000);
+  }
+  else { /* barbaros */
+    let dmg = ab.damage * (phase === 3 && ab.fase3Bonus ? 2 : 1);
+    if(plague) dmg = Math.floor(dmg/2);
+    addLog('⚔️', clan, cName + ' — Golpe Berserker', '−' + dmg + ' HP');
+    flyProjectile(clan); dealBossDamage(dmg, clan, playerId);
+  }
+  broadcastState(); renderMaestro();
+}
+
+function dealBossDamage(dmg, clan, playerId){
+  if(dmg <= 0) return;
+  const prevPhase = getPhase(gameState.bossHp);
+  gameState.bossHp = clamp(gameState.bossHp - dmg, 0, gameState.bossMaxHp);
+  if(clan) gameState.clanDamage[clan] = (gameState.clanDamage[clan] || 0) + dmg;
+  if(playerId && gameState.players[playerId]) gameState.players[playerId].totalDamage += dmg;
+  const newPhase = getPhase(gameState.bossHp);
+  bossShakeFx(dmg);
+  if(newPhase > prevPhase) triggerPhaseChange(newPhase);
+  if(gameState.bossHp <= 0) triggerVictory();
+}
+
+function bossAttack(){
+  const cfg = phaseConfig();
+  let dmg = cfg.attackDamage, blocked = false;
+  if(gameState.shieldActive && gameState.shieldUntil > now()){ dmg = Math.floor(dmg/2); blocked = true; }
+  gameState.groupHp = clamp(gameState.groupHp - dmg, 0, gameState.groupMaxHp);
+  addLog('👑', null, blocked ? 'Rey Duende ataca (¡Escudo!)' : 'Rey Duende ataca', '−' + dmg + ' HP grupo');
+  bossAttackFx();
+  broadcastEvent('bossAttack', { damage:dmg, blocked });
+  if(gameState.groupHp <= 0){ triggerDefeat(); }
+  broadcastState(); renderMaestro();
+}
+
+function launchSpecial(){
+  const cfg = phaseConfig();
+  if(!cfg.specials || !cfg.specials.length) return;
+  const key = cfg.specials[Math.floor(Math.random() * cfg.specials.length)];
+  const sp = SPECIALS[key];
+  gameState.bossEffect = key;
+  if(key === 'curse'){
+    let best = null, bestV = -1;
+    CLAN_ORDER.forEach(c => {
+      const active = countClan(c) > 0 || gameState.clanDamage[c] > 0;
+      if(active && gameState.clanDamage[c] > bestV){ bestV = gameState.clanDamage[c]; best = c; }
+    });
+    if(!best) best = CLAN_ORDER[Math.floor(Math.random()*5)];
+    gameState.cursedClan = best;
+    gameState.curseUntil = now() + sp.duration;
+    addLog('💀', null, 'Maldición Ancestral', '¡' + CLANS[best].name + ' maldito!');
+  } else if(key === 'ice'){
+    gameState.iceUntil = now() + sp.duration;
+    addLog('❄', null, 'Trampa de Hielo', '¡Héroes congelados!');
+  } else if(key === 'plague'){
+    gameState.plagueUntil = now() + sp.duration;
+    addLog('🤢', null, 'Plaga Tóxica', '¡Daño reducido a la mitad!');
+  }
+  broadcastEvent('special', { key });
+  showSpecialOverlay(key);
+  broadcastState(); renderMaestro();
+}
+
+function triggerPhaseChange(newPhase){
+  gameState.bossPhase = newPhase;
+  const cfg = BOSS_PHASES[newPhase];
+  nextBossAttackAt = now() + cfg.attackInterval;
+  nextSpecialAt = cfg.specialInterval ? now() + cfg.specialInterval : 0;
+  broadcastEvent('phaseChange', { phase:newPhase });
+  showPhaseOverlay(newPhase);
+  broadcastState();
+}
+
+function triggerVictory(){
+  gameState.phase = 'victory';
+  gameState.winner = 'players';
+  broadcastEvent('victory', {});
+  broadcastState();
+  showVictoryOverlay();
+  bossDieFx();
+}
+function triggerDefeat(){
+  gameState.phase = 'defeat';
+  gameState.winner = 'boss';
+  broadcastEvent('defeat', {});
+  broadcastState();
+  showDefeatOverlay();
+}
+
+/* --- Controles del maestro --- */
+function maestroStart(){
+  if(gameState.phase === 'battle') return;
+  closeOverlays();
+  const wasOver = gameState.phase === 'victory' || gameState.phase === 'defeat';
+  if(wasOver){ const players = gameState.players; gameState = freshState(); gameState.players = players; }
+  Object.values(gameState.players).forEach(p => { p.energy = 0; p.charged = false; p.totalDamage = 0; });
+  gameState.phase = 'battle';
+  gameState.gameStarted = true;
+  gameState.startedAt = now();
+  gameState.bossPhase = 1;
+  const cfg = BOSS_PHASES[1];
+  nextBossAttackAt = now() + cfg.attackInterval;
+  nextSpecialAt = 0;
+  dragonCharge = {};
+  addLog('⚔️', null, '¡La batalla ha comenzado!', 'FASE 1');
+  broadcastEvent('start', {});
+  showPhaseOverlay(1);
+  broadcastState(); renderMaestro();
+}
+function maestroForcePhase(ph){
+  if(gameState.phase !== 'battle'){ flashManualHint('Primero pulsa ▶ INICIAR BATALLA.'); return; }
+  const target = ph === 3 ? 334 : 667;
+  if(gameState.bossHp > target){
+    const prev = getPhase(gameState.bossHp);
+    gameState.bossHp = target;
+    if(getPhase(gameState.bossHp) > prev) triggerPhaseChange(getPhase(gameState.bossHp));
+  }
+  broadcastState(); renderMaestro();
+}
+function maestroAdjustBoss(delta){
+  if(gameState.phase === 'victory' || gameState.phase === 'defeat') return;
+  const prev = getPhase(gameState.bossHp);
+  gameState.bossHp = clamp(gameState.bossHp + delta, 0, gameState.bossMaxHp);
+  if(delta < 0) bossShakeFx(Math.abs(delta));
+  const np = getPhase(gameState.bossHp);
+  if(np > prev) triggerPhaseChange(np);
+  if(gameState.bossHp <= 0) triggerVictory();
+  broadcastState(); renderMaestro();
+}
+function maestroKillBoss(){
+  if(gameState.phase === 'victory') return;
+  gameState.bossHp = 0;
+  bossShakeFx(999);
+  triggerVictory();
+  broadcastState(); renderMaestro();
+}
+function maestroReset(){
+  if(!confirm('🔄 ¿Reiniciar la partida? Los guerreros volverán a la sala de espera.')) return;
+  const players = gameState.players;
+  gameState = freshState();
+  gameState.players = players;
+  Object.values(gameState.players).forEach(p => { p.energy = 0; p.charged = false; p.totalDamage = 0; });
+  dragonCharge = {};
+  closeOverlays();
+  addLog('🔄', null, 'Nueva partida preparada', '');
+  broadcastEvent('reset', {});
+  broadcastState(); renderMaestro();
+}
+function toggleManual(){
+  manualMode = !manualMode;
+  $('btnManual').textContent = '🎮 MODO MANUAL: ' + (manualMode ? 'ON' : 'OFF');
+  renderMaestro();
+}
+
+/* --- Bucle del maestro --- */
+function maestroLoop(){
+  const t = now();
+  if(gameState.phase === 'battle'){
+    if(t >= nextBossAttackAt){
+      bossAttack();
+      nextBossAttackAt = t + phaseConfig().attackInterval;
+    }
+    const cfg = phaseConfig();
+    if(cfg.specialInterval){
+      if(!nextSpecialAt) nextSpecialAt = t + cfg.specialInterval;
+      if(t >= nextSpecialAt){ launchSpecial(); nextSpecialAt = t + cfg.specialInterval; }
+    }
+    if(gameState.shieldActive && gameState.shieldUntil <= t) gameState.shieldActive = false;
+    if(gameState.bossEffect){
+      const c = gameState.curseUntil > t, i = gameState.iceUntil > t, p = gameState.plagueUntil > t;
+      if(!c) gameState.cursedClan = (gameState.cursedClan && gameState.curseUntil > t) ? gameState.cursedClan : null;
+      if(!c && !i && !p) gameState.bossEffect = null;
+      else gameState.bossEffect = c ? 'curse' : i ? 'ice' : 'plague';
+    }
+    if(Object.keys(dragonCharge).length && t > dragonChargeExpire){
+      dragonCharge = {};
+      addLog('🐉', 'dragones', 'El Fuego Legendario se enfrió', 'reinicia');
+    }
+  }
+  saveState();
+  broadcastState();
+  renderMaestro();
+}
+/* refresco rápido sólo de contadores */
+function maestroTimers(){
+  if(role !== 'maestro') return;
+  const t = now();
+  let txt = '';
+  if(gameState.phase === 'battle'){
+    const atk = Math.max(0, Math.ceil((nextBossAttackAt - t)/1000));
+    txt = '⏳ Próximo ataque del Duende: ' + atk + 's';
+    if(gameState.shieldActive) txt += '  ·  🛡️ Escudo: ' + Math.max(0,Math.ceil((gameState.shieldUntil-t)/1000)) + 's';
+    if(gameState.iceUntil > t) txt += '  ·  ❄ Hielo: ' + Math.ceil((gameState.iceUntil-t)/1000) + 's';
+    if(gameState.curseUntil > t) txt += '  ·  💀 Maldición: ' + Math.ceil((gameState.curseUntil-t)/1000) + 's';
+    if(gameState.plagueUntil > t) txt += '  ·  🤢 Plaga: ' + Math.ceil((gameState.plagueUntil-t)/1000) + 's';
+  } else if(gameState.phase === 'lobby'){
+    txt = '🎮 Modo Manual ' + (manualMode ? 'ACTIVO — pulsa un clan para lanzar su habilidad' : 'desactivado');
+  }
+  const conn = Object.keys(gameState.players).length;
+  if(gameState.phase === 'battle' && conn === 0 && !manualMode)
+    txt += '  ·  💡 0 guerreros: activa 🎮 MODO MANUAL para jugar desde aquí';
+  const el = $('manualHint'); if(el && !el.dataset.lock) el.textContent = txt;
+}
+function flashManualHint(msg){
+  const el = $('manualHint');
+  el.dataset.lock = '1'; el.innerHTML = '<b>' + msg + '</b>';
+  setTimeout(() => { delete el.dataset.lock; }, 3500);
+}
+
+/* ============================================================
+   RENDER — MAESTRO
+   ============================================================ */
+function buildClanPanels(){
+  let html = '';
+  CLAN_ORDER.forEach(clan => {
+    const c = CLANS[clan];
+    html += `<div class="clan-panel" id="clanPanel-${clan}"
+      style="--clan-color:${c.color};--clan-lite:${c.lite}"
+      onclick="manualAttack('${clan}')">
+      <span class="cp-fx" id="cpFx-${clan}"></span>
+      ${clanShieldSVG(clan, 40)}
+      <div class="cp-name">${c.name}</div>
+      <div class="cp-count"><span id="cpCount-${clan}">0</span></div>
+      <div class="cp-ability">${ABILITIES[clan].icon} ${ABILITIES[clan].name}</div>
+      <div class="cp-charged-tag" id="cpCharged-${clan}"></div>
+    </div>`;
+  });
+  html += `<div class="attack-log" id="attackLogBox">
+    <h4>⚔ LOG DE BATALLA ⚔</h4>
+    <div class="log-list" id="logList"><div class="log-empty">El campo de batalla está en silencio...</div></div>
+  </div>`;
+  $('mClanPanels').innerHTML = html;
+}
+
+let lastLogTop = 0;
+function renderMaestro(){
+  if(role !== 'maestro') return;
+  const ph = getPhase(gameState.bossHp);
+  // boss SVG + escenario
+  const stage = $('bossStage');
+  if(!stage.querySelector('.boss-svg')) stage.querySelector('.boss-shaker').innerHTML = BOSS_SVG;
+  stage.classList.remove('phase-1','phase-2','phase-3');
+  stage.classList.add('phase-' + ph);
+  stage.classList.toggle('rage', ph === 3 && gameState.phase === 'battle');
+  $('mStage').style.setProperty('--phase-glow', BOSS_PHASES[ph].glow);
+  // barra HP boss
+  const bw = $('mBossHpWrap');
+  bw.classList.remove('phase-1','phase-2','phase-3'); bw.classList.add('phase-' + ph);
+  $('mBossHpBar').style.width = (gameState.bossHp / gameState.bossMaxHp * 100) + '%';
+  tweenNum($('mBossHpTxt'), gameState.bossHp);
+  // barra HP grupo
+  $('mGroupHpBar').style.width = (gameState.groupHp / gameState.groupMaxHp * 100) + '%';
+  $('mGroupHpTxt').textContent = Math.round(gameState.groupHp) + ' / ' + gameState.groupMaxHp;
+  // fase
+  $('mPhaseBadge').textContent = 'FASE ' + ph;
+  $('mPhaseName').textContent = 'FASE ' + ph + ' · ' + BOSS_PHASES[ph].label;
+  // conexión
+  $('mConnCount').textContent = Object.keys(gameState.players).length;
+  // paneles de clan
+  CLAN_ORDER.forEach(clan => {
+    const panel = $('clanPanel-' + clan);
+    if(!panel) return;
+    const players = Object.values(gameState.players).filter(p => p.clan === clan);
+    const charged = players.filter(p => p.charged).length;
+    $('cpCount-' + clan).textContent = players.length;
+    panel.classList.toggle('charged', charged > 0);
+    panel.classList.toggle('manual-on', manualMode && gameState.phase === 'battle');
+    const cursed = gameState.cursedClan === clan && gameState.curseUntil > now();
+    panel.classList.toggle('cursed', cursed);
+    const chTag = $('cpCharged-' + clan);
+    chTag.textContent = charged > 0 ? ('⚡ ' + charged + ' listo' + (charged > 1 ? 's' : '')) : '';
+    let fx = '';
+    if(cursed) fx = '💀';
+    else if(gameState.iceUntil > now()) fx = '❄';
+    else if(gameState.plagueUntil > now()) fx = '🤢';
+    $('cpFx-' + clan).textContent = fx;
+  });
+  // log
+  renderLog($('logList'));
+  // botón iniciar
+  $('btnStart').disabled = gameState.phase === 'battle';
+  $('btnStart').textContent = (gameState.phase === 'victory' || gameState.phase === 'defeat') ? '▶ NUEVA BATALLA' : '▶ INICIAR BATALLA';
+}
+
+function renderLog(container){
+  if(!container) return;
+  if(!gameState.attackLog.length){
+    container.innerHTML = '<div class="log-empty">El campo de batalla está en silencio...</div>';
+    return;
+  }
+  const topId = gameState.attackLog[0].id;
+  if(topId === lastLogTop && container.querySelector('.log-line')) return;
+  let html = '';
+  gameState.attackLog.forEach(e => {
+    const col = e.clan ? CLANS[e.clan].lite : '#ffd24a';
+    const isNew = e.id > lastLogTop ? ' log-new' : '';
+    html += `<div class="log-line${isNew}" style="border-left-color:${col}">
+      <span class="lg-val">${e.value || ''}</span>
+      ${e.icon} <span class="lg-who" style="color:${col}">${e.action}</span>
+    </div>`;
+  });
+  container.innerHTML = html;
+  lastLogTop = topId;
+}
+
+function addLog(icon, clan, action, value){
+  logSeqRef++;
+  gameState.attackLog.unshift({ id: logSeqRef, icon, clan: clan || null, action, value: value || '', ts: now() });
+  if(gameState.attackLog.length > MAX_LOG) gameState.attackLog.length = MAX_LOG;
+}
+
+/* ============================================================
+   FX VISUALES (maestro)
+   ============================================================ */
+function bossShakeFx(dmg){
+  const sh = $('bossShaker');
+  if(sh){ sh.classList.remove('shake'); void sh.offsetWidth; sh.classList.add('shake'); }
+  if(dmg && dmg < 900){
+    const f = $('bossDmgFloat');
+    f.textContent = '−' + dmg;
+    f.classList.remove('show'); void f.offsetWidth; f.classList.add('show');
+  }
+}
+function bossAttackFx(){
+  const rf = $('fxRedFlash');
+  rf.classList.remove('flash'); void rf.offsetWidth; rf.classList.add('flash');
+  const sc = $('screen-maestro');
+  sc.classList.remove('screen-shake'); void sc.offsetWidth; sc.classList.add('screen-shake');
+}
+function bossDieFx(){
+  const stage = $('bossStage');
+  stage.classList.remove('rage');
+  stage.classList.add('dying');
+  setTimeout(() => stage.classList.remove('dying'), 1600);
+}
+function flyProjectile(clan, isHeal){
+  const fromEl = $('clanPanel-' + clan);
+  const toEl = $('bossStage');
+  if(!toEl) return;
+  const tr = toEl.getBoundingClientRect();
+  const tx = tr.left + tr.width/2, ty = tr.top + tr.height/2;
+  let fx, fy;
+  if(fromEl){ const fr = fromEl.getBoundingClientRect(); fx = fr.left + fr.width/2; fy = fr.top + fr.height/2; }
+  else { fx = window.innerWidth/2; fy = window.innerHeight - 60; }
+  const proj = document.createElement('div');
+  proj.className = 'projectile';
+  proj.style.color = CLANS[clan].lite;
+  proj.style.left = fx + 'px'; proj.style.top = fy + 'px';
+  proj.style.transform = 'translate(-50%,-50%)';
+  proj.textContent = isHeal ? '✨' : ABILITIES[clan].icon;
+  $('fxLayer').appendChild(proj);
+  const anim = proj.animate([
+    { transform:'translate(-50%,-50%) scale(0.7)', offset:0 },
+    { transform:`translate(calc(-50% + ${(tx-fx)*0.5}px), calc(-50% + ${(ty-fy)*0.5 - 40}px)) scale(1.2)`, offset:0.6 },
+    { transform:`translate(calc(-50% + ${tx-fx}px), calc(-50% + ${ty-fy}px)) scale(0.5)`, offset:1 }
+  ], { duration: 520, easing:'cubic-bezier(.4,0,.7,1)' });
+  anim.onfinish = () => proj.remove();
+}
+
+/* ============================================================
+   MODO GUERRERO
+   ============================================================ */
+function enterGuerrero(){
+  role = 'guerrero';
+  openChannel();
+  showScreen('screen-guerrero');
+  if(myId && myClan){
+    // ya tenía identidad → reincorporarse
+    selectedClan = myClan;
+    rejoinGuerrero();
+  } else {
+    showGV('gv-join');
+  }
+  if(guerreroFast) clearInterval(guerreroFast);
+  if(guerreroPing) clearInterval(guerreroPing);
+  guerreroFast = setInterval(guerreroTick, 220);
+  guerreroPing = setInterval(sendPing, 3000);
+}
+let guerreroFast = null, guerreroPing = null;
+
+function buildClanPick(){
+  let html = '';
+  CLAN_ORDER.forEach(clan => {
+    const c = CLANS[clan];
+    html += `<button class="clan-pick-btn" id="pick-${clan}" style="--clan-color:${c.color};--clan-lite:${c.lite}"
+      onclick="pickClan('${clan}')">
+      <span class="cpb-icon">${c.icon}</span>
+      <span><div>${c.name}</div><div style="font-size:11px;font-family:'Fredoka One';color:#d9c9a8">${ABILITIES[clan].name}</div></span>
+    </button>`;
+  });
+  $('clanPick').innerHTML = html;
+}
+function pickClan(clan){
+  selectedClan = clan;
+  CLAN_ORDER.forEach(c => $('pick-' + c).classList.toggle('sel', c === clan));
+  $('joinErr').textContent = '';
+}
+function guerreroJoin(){
+  const name = ($('nameInput').value || '').trim();
+  if(!selectedClan){ $('joinErr').textContent = '⚠ Elige tu clan primero.'; return; }
+  if(!name){ $('joinErr').textContent = '⚠ Escribe tu nombre de héroe.'; return; }
+  myName = name.slice(0,16);
+  myClan = selectedClan;
+  myId = myId || uid();
+  saveIdentity();
+  weaponState = 'ready'; penaltyUntil = 0; currentReto = null;
+  sendJoin(); sendToMaestro({ type:'HELLO', playerId: myId });
+  showGV('gv-wait');
+  renderGuerrero();
+}
+function rejoinGuerrero(){
+  weaponState = 'ready'; penaltyUntil = 0; currentReto = null;
+  sendJoin(); sendToMaestro({ type:'HELLO', playerId: myId });
+  showGV('gv-wait');
+  renderGuerrero();
+}
+function guerreroLeave(){
+  sendToMaestro({ type:'LEAVE', playerId: myId });
+  showGV('gv-join');
+  closeOverlays();
+}
+function backToMode(){
+  if(guerreroFast) clearInterval(guerreroFast);
+  if(guerreroPing) clearInterval(guerreroPing);
+  if(channel){ channel.close(); channel = null; }
+  role = null;
+  showScreen('screen-mode');
+}
+function sendJoin(){ sendToMaestro({ type:'JOIN', playerId: myId, name: myName, clan: myClan }); }
+function sendPing(){
+  if(role !== 'guerrero' || !myId || !myClan) return;
+  if(currentGV === 'gv-join') return;   // si ha salido, deja de anunciarse
+  sendToMaestro({ type:'ACTION', playerId: myId, action:{
+    kind:'ping', name: myName, clan: myClan,
+    energy: weaponState === 'ready' ? 100 : 0   // glow del clan en el Maestro = arma lista
+  }});
+}
+function saveIdentity(){
+  try { localStorage.setItem(IDENTITY_KEY, JSON.stringify({ playerId: myId, name: myName, clan: myClan })); } catch(e){}
+}
+
+/* --- acciones del guerrero --- */
+/* TASK 3: el ataque ya NO depende de energía/cooldown — depende de weaponState */
+function canAttack(){
+  if(gameState.phase !== 'battle') return false;
+  if(weaponState !== 'ready') return false;
+  if(gameState.iceUntil > now()) return false;
+  if(gameState.cursedClan === myClan && gameState.curseUntil > now()) return false;
+  return true;
+}
+function guerreroAttack(){
+  if(!canAttack()) return;
+  /* TASK 3: el daño se envía SIEMPRE al Maestro — el test sólo decide la recarga */
+  sendToMaestro({ type:'ACTION', playerId: myId, action:{ kind:'attack', name:myName, clan:myClan } });
+  weaponState = 'reloading';
+  renderGuerrero();
+  openQuizModal();
+}
+
+/* --- recepción de estado / eventos --- */
+function onGuerreroState(s){
+  gameState = s;
+  if(s.phase === 'battle' && currentGV === 'gv-wait') showGV('gv-battle');
+  if(s.phase === 'lobby' && currentGV === 'gv-battle'){ showGV('gv-wait'); closeOverlays(); }
+  if(s.phase === 'victory' && !$('overlay-victory').classList.contains('show')) showVictoryOverlay();
+  if(s.phase === 'defeat' && !$('overlay-defeat').classList.contains('show')) showDefeatOverlay();
+  renderGuerrero();
+}
+function onGuerreroEvent(ev, data){
+  if(ev === 'start'){
+    showGV('gv-battle'); showPhaseOverlay(1);
+    /* TASK 3: reset del arma al empezar la batalla */
+    weaponState = 'ready'; penaltyUntil = 0;
+    if(penaltyTimer){ clearTimeout(penaltyTimer); penaltyTimer = null; }
+    assignNewReto();
+    renderGuerrero();
+  }
+  else if(ev === 'phaseChange'){ showPhaseOverlay(data.phase); }
+  else if(ev === 'special'){ showSpecialOverlay(data.key); }
+  else if(ev === 'bossAttack'){ guerreroBossAttackFx(data.damage, data.blocked); }
+  else if(ev === 'victory'){ showVictoryOverlay(); }
+  else if(ev === 'defeat'){ showDefeatOverlay(); }
+  else if(ev === 'reset'){
+    closeOverlays(); showGV('gv-wait');
+    weaponState = 'ready'; penaltyUntil = 0; currentReto = null;
+    if(penaltyTimer){ clearTimeout(penaltyTimer); penaltyTimer = null; }
+    $('quiz-modal') && $('quiz-modal').classList.remove('show');
+    renderGuerrero();
+  }
+  else if(ev === 'maestroOnline'){ if(myId && myClan){ sendJoin(); sendToMaestro({ type:'HELLO', playerId: myId }); } }
+}
+
+/* --- render del guerrero --- */
+function renderGuerrero(){
+  if(role !== 'guerrero') return;
+  const c = myClan ? CLANS[myClan] : null;
+  // sala de espera
+  if(c){
+    $('waitClan').textContent = 'Clan: ' + c.name;
+    $('waitClan').style.color = c.lite;
+    $('waitHero').textContent = 'Héroe: ' + myName + ' · ' + c.hero;
+  }
+  const conn = Object.keys(gameState.players).length;
+  $('waitCount').textContent = 'Guerreros conectados: ' + conn + ' / ' + MAX_PLAYERS;
+  // panel de batalla
+  if(c){
+    document.documentElement.style.setProperty('--clan-color', c.color);
+    $('gClanShield').innerHTML = clanShieldSVG(myClan, 56);
+    $('gClanCard').style.setProperty('--clan-color', c.color);
+    $('gClanCard').style.setProperty('--clan-lite', c.lite);
+    $('gClanName').textContent = c.name;
+    $('gClanName').style.color = c.lite;
+    $('gHeroName').textContent = myName + ' · ' + c.hero;
+    const ba = $('btnAttack');
+    ba.style.setProperty('--clan-color', c.color);
+    ba.style.setProperty('--clan-lite', c.lite);
+  }
+  // barras HP
+  const ph = getPhase(gameState.bossHp);
+  const bw = $('gBossHpWrap');
+  bw.classList.remove('phase-1','phase-2','phase-3'); bw.classList.add('phase-' + ph);
+  $('gBossHpBar').style.width = (gameState.bossHp / gameState.bossMaxHp * 100) + '%';
+  $('gBossHpTxt').textContent = Math.round(gameState.bossHp) + ' / ' + gameState.bossMaxHp;
+  $('gGroupHpBar').style.width = (gameState.groupHp / gameState.groupMaxHp * 100) + '%';
+  $('gGroupHpTxt').textContent = Math.round(gameState.groupHp);
+  /* TASK 2: pinta el reto asignado (asigna uno si aún no hay) */
+  if(!currentReto && myClan) assignNewReto();
+  renderReto();
+  updateGuerreroButtons();
+}
+
+function updateGuerreroButtons(){
+  if(role !== 'guerrero' || !myClan) return;
+  const t = now();
+  const ab = ABILITIES[myClan];
+  const iced = gameState.iceUntil > t;
+  const cursed = gameState.cursedClan === myClan && gameState.curseUntil > t;
+  const plague = gameState.plagueUntil > t;
+  $('gFrozen').classList.toggle('on', iced);
+  /* TASK 3: estados del botón de ataque — reloading / penalty / iced / cursed / ready */
+  const aBtn = $('btnAttack');
+  aBtn.classList.remove('ready','frozen','cursed','reloading','penalty');
+  if(iced){
+    aBtn.disabled = true; aBtn.classList.add('frozen');
+    $('attackMain').textContent = '❄ CONGELADO';
+    $('attackSub').textContent = 'Descongela en ' + Math.ceil((gameState.iceUntil-t)/1000) + 's';
+  } else if(cursed){
+    aBtn.disabled = true; aBtn.classList.add('cursed');
+    $('attackMain').textContent = '💀 MALDICIÓN';
+    $('attackSub').textContent = 'Habilidad bloqueada ' + Math.ceil((gameState.curseUntil-t)/1000) + 's';
+  } else if(weaponState === 'reloading'){
+    aBtn.disabled = true; aBtn.classList.add('reloading');
+    $('attackMain').textContent = '⚙ RECARGANDO...';
+    $('attackSub').textContent = 'Responde al Test del Sabio';
+  } else if(weaponState === 'penalty'){
+    aBtn.disabled = true; aBtn.classList.add('penalty');
+    const secs = Math.max(0, Math.ceil((penaltyUntil - t)/1000));
+    $('attackMain').textContent = '💀 MALDICIÓN DEL DUENDE — ' + secs;
+    $('attackSub').textContent = '¡Fallaste el test! Espera...';
+  } else if(canAttack()){
+    aBtn.disabled = false; aBtn.classList.add('ready');
+    $('attackMain').textContent = '¡ATACAR! ' + ab.icon;
+    let dmgTxt = '';
+    if(myClan === 'sanadoras') dmgTxt = '+' + ab.heal + ' HP al grupo';
+    else if(myClan === 'gigantes') dmgTxt = 'Escudo 20s · −' + ab.damage + ' HP';
+    else {
+      let d = ab.damage * (getPhase(gameState.bossHp) === 3 && ab.fase3Bonus ? 2 : 1);
+      if(plague) d = Math.floor(d/2);
+      dmgTxt = '−' + d + ' HP al Duende' + (ab.doubleShot ? ' ×2' : '');
+    }
+    $('attackSub').textContent = ab.name + ' · ' + dmgTxt;
+  } else {
+    aBtn.disabled = true;
+    $('attackMain').textContent = ab.icon + ' ' + ab.name.toUpperCase();
+    $('attackSub').textContent = gameState.phase === 'battle' ? 'Preparando...' : 'Esperando al Maestro...';
+  }
+  // banner de efecto activo
+  const banner = $('gFxBanner');
+  if(iced){ banner.style.display = 'block'; banner.className = 'gb-fx-banner ice'; banner.textContent = '❄ TRAMPA DE HIELO — congelado ' + Math.ceil((gameState.iceUntil-t)/1000) + 's'; }
+  else if(cursed){ banner.style.display = 'block'; banner.className = 'gb-fx-banner curse'; banner.textContent = '💀 MALDICIÓN — tu clan no puede atacar ' + Math.ceil((gameState.curseUntil-t)/1000) + 's'; }
+  else if(plague){ banner.style.display = 'block'; banner.className = 'gb-fx-banner plague'; banner.textContent = '🤢 PLAGA TÓXICA — tu daño está reducido a la mitad ' + Math.ceil((gameState.plagueUntil-t)/1000) + 's'; }
+  else banner.style.display = 'none';
+}
+
+/* ============================================================
+   TASK 2 + 3 — RETOS ALEATORIOS Y TEST DE RECARGA
+   ============================================================ */
+function pickRandom(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+function assignNewReto(){
+  currentReto = pickRandom(BANCO_RETOS);
+  renderReto();
+}
+function renderReto(){
+  const box = $('reto-asignado');
+  const txt = $('retoTexto');
+  if(!box || !txt || !currentReto) return;
+  box.classList.toggle('coop', currentReto.tipo === 'coop');
+  txt.textContent = currentReto.texto;
+}
+function openQuizModal(){
+  currentQuiz = pickRandom(BANCO_PREGUNTAS);
+  $('quizQuestion').textContent = currentQuiz.q;
+  const opts = $('quizOptions');
+  opts.innerHTML = '';
+  currentQuiz.options.forEach((opt, i) => {
+    const b = document.createElement('button');
+    b.className = 'quiz-option';
+    b.textContent = opt;
+    b.onclick = () => answerQuiz(i);
+    opts.appendChild(b);
+  });
+  $('quizShaker').classList.remove('shake');
+  $('quiz-modal').classList.add('show');
+}
+function answerQuiz(idx){
+  if(!currentQuiz) return;
+  const correct = idx === currentQuiz.correctIndex;
+  Array.from($('quizOptions').children).forEach((b, i) => {
+    b.disabled = true;
+    if(i === currentQuiz.correctIndex) b.classList.add('correct');
+    if(i === idx && !correct) b.classList.add('wrong');
+  });
+  if(correct){
+    setTimeout(() => {
+      $('quiz-modal').classList.remove('show');
+      showWeaponToast('⚡ ¡ARMA RECARGADA!', 'success');
+      weaponState = 'ready';
+      assignNewReto();
+      renderGuerrero();
+    }, 650);
+  } else {
+    $('quizShaker').classList.add('shake');
+    setTimeout(() => {
+      $('quiz-modal').classList.remove('show');
+      $('quizShaker').classList.remove('shake');
+      showWeaponToast('💀 ¡FALLO! Maldición del Duende 5s', 'danger');
+      weaponState = 'penalty';
+      penaltyUntil = now() + 5000;
+      renderGuerrero();
+      if(penaltyTimer) clearTimeout(penaltyTimer);
+      penaltyTimer = setTimeout(() => {
+        weaponState = 'ready';
+        assignNewReto();
+        penaltyTimer = null;
+        renderGuerrero();
+      }, 5000);
+    }, 750);
+  }
+}
+function showWeaponToast(msg, kind){
+  const t = $('weaponToast');
+  if(!t) return;
+  t.className = 'weapon-toast ' + (kind || '');
+  t.textContent = msg;
+  void t.offsetWidth;
+  t.classList.add('show');
+}
+
+function guerreroTick(){
+  if(role !== 'guerrero') return;
+  // partículas espera
+  if(currentGV === 'gv-battle' || currentGV === 'gv-wait') updateGuerreroButtons();
+  // re-render barras cada segundo aprox lo hace onGuerreroState; aquí sólo botones/contadores
+}
+
+function guerreroBossAttackFx(dmg, blocked){
+  const rf = $('fxRedFlash');
+  rf.classList.remove('flash'); void rf.offsetWidth; rf.classList.add('flash');
+  const toast = $('gToast');
+  toast.textContent = blocked ? ('🛡️ ¡Escudo! −' + dmg + ' HP') : ('👑 ¡El Duende ataca! −' + dmg + ' HP');
+  toast.classList.remove('show'); void toast.offsetWidth; toast.classList.add('show');
+}
+
+/* ============================================================
+   OVERLAYS
+   ============================================================ */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+}
+function showGV(id){
+  currentGV = id;
+  document.querySelectorAll('#screen-guerrero .gv').forEach(v => v.classList.toggle('active', v.id === id));
+  if(id === 'gv-battle' || id === 'gv-wait') renderGuerrero();
+}
+let phaseOvTimer = null;
+function showPhaseOverlay(phase){
+  const ov = $('overlay-phase');
+  if(phase === 1){
+    $('phWarn').textContent = '⚔ LA BATALLA FINAL COMIENZA ⚔';
+  } else {
+    $('phWarn').textContent = '⚠ EL REY DUENDE DESPIERTA SU VERDADERO PODER ⚠';
+  }
+  $('phName').textContent = 'FASE ' + phase;
+  $('phLabel').textContent = BOSS_PHASES[phase].label;
+  ov.classList.add('show');
+  clearTimeout(phaseOvTimer);
+  phaseOvTimer = setTimeout(() => ov.classList.remove('show'), 3000);
+}
+let specialOvTimer = null;
+function showSpecialOverlay(key){
+  const sp = SPECIALS[key];
+  const ov = $('overlay-special');
+  ov.className = 'overlay show ' + sp.fxClass;
+  $('spIcon').textContent = sp.icon;
+  $('spName').textContent = sp.name;
+  $('spDesc').textContent = sp.desc;
+  clearTimeout(specialOvTimer);
+  specialOvTimer = setTimeout(() => { ov.className = 'overlay ' + sp.fxClass; }, 2200);
+}
+function showVictoryOverlay(){
+  const ov = $('overlay-victory');
+  // ranking
+  const ranked = CLAN_ORDER.slice().sort((a,b) => (gameState.clanDamage[b]||0) - (gameState.clanDamage[a]||0));
+  let html = '';
+  ranked.forEach((clan, i) => {
+    const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '🏅';
+    const c = CLANS[clan];
+    html += `<div class="vic-row" style="--clan-color:${c.color}">
+      <span>${medal} ${c.icon} ${c.name}</span>
+      <span class="vr-pts">${gameState.clanDamage[clan] || 0} pts</span>
+    </div>`;
+  });
+  $('vicRankList').innerHTML = html;
+  // confeti
+  const conf = $('confetti');
+  conf.innerHTML = '';
+  const colors = CLAN_ORDER.map(c => CLANS[c].lite).concat(['#ffd24a','#fff']);
+  for(let i=0;i<90;i++){
+    const s = document.createElement('span');
+    s.style.left = (Math.random()*100) + '%';
+    s.style.background = colors[i % colors.length];
+    s.style.animationDuration = (2.4 + Math.random()*3) + 's';
+    s.style.animationDelay = (Math.random()*2) + 's';
+    conf.appendChild(s);
+  }
+  if(role === 'maestro') $('vicCloseBtn').style.display = 'inline-block';
+  ov.classList.add('show');
+}
+function showDefeatOverlay(){
+  $('defRetryBtn').style.display = role === 'maestro' ? 'inline-block' : 'none';
+  if(role !== 'maestro') $('overlay-defeat').querySelector('.def-sub').textContent = 'El Rey Duende ha destruido las aldeas... Espera al Maestro.';
+  $('overlay-defeat').classList.add('show');
+}
+function closeOverlays(){
+  ['overlay-phase','overlay-victory','overlay-defeat'].forEach(id => $(id).classList.remove('show'));
+  $('overlay-special').className = 'overlay';
+}
+function defeatRetry(){
+  closeOverlays();
+  if(role === 'maestro') maestroStart();
+}
+
+/* ============================================================
+   PERSISTENCIA
+   ============================================================ */
+function saveState(){
+  if(role !== 'maestro') return;
+  try { localStorage.setItem(STATE_KEY, JSON.stringify(gameState)); } catch(e){}
+}
+
+/* ============================================================
+   EVENTOS GLOBALES
+   ============================================================ */
+window.addEventListener('beforeunload', () => {
+  if(role === 'guerrero' && myId) sendToMaestro({ type:'LEAVE', playerId: myId });
+});
+$('nameInput') && $('nameInput').addEventListener('keydown', e => { if(e.key === 'Enter') guerreroJoin(); });
+
+boot();
+</script>
+</body>
+</html>
